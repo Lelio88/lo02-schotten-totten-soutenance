@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import schottentotten.modele.cartes.Carte;
+import schottentotten.modele.cartes.CarteClan;
 import schottentotten.modele.joueurs.Joueur;
 
 /**
@@ -106,6 +107,65 @@ public class Borne {
      */
     public Joueur getPremierJoueurComplet() {
         return premierJoueurComplet;
+    }
+
+    /**
+     * Désigne le joueur dont la formation l'emporte, sans modifier la borne.
+     *
+     * <p>Le départage suit les règles du jeu : combinaison la plus forte, puis somme des forces la
+     * plus grande, puis premier joueur à avoir complété son côté. Pour l'instant seules les cartes
+     * Clan sont évaluées.</p>
+     *
+     * @return le joueur gagnant
+     * @throws IllegalStateException si les deux côtés ne sont pas complets
+     * @throws UnsupportedOperationException si un côté contient une carte autre qu'une carte Clan
+     */
+    public Joueur evaluerGagnant() {
+        final List<Joueur> joueurs = new ArrayList<>();
+        for (final Joueur joueur : cartesParJoueur.keySet()) {
+            if (estPleine(joueur)) {
+                joueurs.add(joueur);
+            }
+        }
+        if (joueurs.size() != 2) {
+            throw new IllegalStateException(
+                    "Les deux côtés de la borne " + numero + " doivent être complets");
+        }
+        final Joueur premier = joueurs.get(0);
+        final Joueur second = joueurs.get(1);
+        final List<CarteClan> cartesPremier = enCartesClan(getCartesJoueur(premier));
+        final List<CarteClan> cartesSecond = enCartesClan(getCartesJoueur(second));
+
+        final Combinaison combinaisonPremier = Combinaison.determiner(cartesPremier);
+        final Combinaison combinaisonSecond = Combinaison.determiner(cartesSecond);
+        if (combinaisonPremier != combinaisonSecond) {
+            return combinaisonPremier.estPlusForteQue(combinaisonSecond) ? premier : second;
+        }
+        final int sommePremier = Combinaison.sommeDesForces(cartesPremier);
+        final int sommeSecond = Combinaison.sommeDesForces(cartesSecond);
+        if (sommePremier != sommeSecond) {
+            return sommePremier > sommeSecond ? premier : second;
+        }
+        return premierJoueurComplet;
+    }
+
+    /**
+     * Convertit des cartes posées en cartes Clan.
+     *
+     * @param cartes cartes d'un côté de la borne
+     * @return les mêmes cartes, typées Clan
+     * @throws UnsupportedOperationException si l'une d'elles n'est pas une carte Clan
+     */
+    private static List<CarteClan> enCartesClan(final List<Carte> cartes) {
+        final List<CarteClan> cartesClan = new ArrayList<>();
+        for (final Carte carte : cartes) {
+            if (!(carte instanceof CarteClan)) {
+                throw new UnsupportedOperationException(
+                        "Seules les cartes Clan sont évaluées pour l'instant : " + carte.getNom());
+            }
+            cartesClan.add((CarteClan) carte);
+        }
+        return cartesClan;
     }
 
     /**
