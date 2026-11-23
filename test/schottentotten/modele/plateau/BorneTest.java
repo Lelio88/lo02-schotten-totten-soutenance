@@ -1,0 +1,138 @@
+package schottentotten.modele.plateau;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.List;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import schottentotten.modele.cartes.Carte;
+import schottentotten.modele.cartes.CarteClan;
+import schottentotten.modele.cartes.Couleur;
+import schottentotten.modele.joueurs.Joueur;
+
+/** Tests de {@link Borne}. */
+class BorneTest {
+
+    /** Joueur minimal, suffisant pour distinguer les deux côtés d'une borne. */
+    private static final class JoueurDeTest extends Joueur {
+        JoueurDeTest(final String nom) {
+            super(nom);
+        }
+    }
+
+    private Borne borne;
+    private Joueur alice;
+    private Joueur bruno;
+
+    @BeforeEach
+    void creerBorne() {
+        borne = new Borne(4);
+        alice = new JoueurDeTest("Alice");
+        bruno = new JoueurDeTest("Bruno");
+    }
+
+    private static Carte carte(final int force) {
+        return new CarteClan(Couleur.ROUGE, force);
+    }
+
+    private void remplir(final Joueur joueur) {
+        borne.ajouterCarte(carte(1), joueur);
+        borne.ajouterCarte(carte(2), joueur);
+        borne.ajouterCarte(carte(3), joueur);
+    }
+
+    @Test
+    void uneBorneNeuveEstVideEtNonRevendiquee() {
+        assertEquals(4, borne.getNumero());
+        assertNull(borne.getRevendiqueePar());
+        assertFalse(borne.estRevendiquee());
+        assertFalse(borne.estPleine(alice));
+        assertTrue(borne.getCartesJoueur(alice).isEmpty());
+        assertNull(borne.getPremierJoueurComplet());
+    }
+
+    @Test
+    void ajouterCartePoseLaCarteDuCoteDuJoueurDansLOrdre() {
+        final Carte premiere = carte(5);
+        final Carte seconde = carte(7);
+
+        assertTrue(borne.ajouterCarte(premiere, alice));
+        assertTrue(borne.ajouterCarte(seconde, alice));
+
+        final List<Carte> cartes = borne.getCartesJoueur(alice);
+        assertEquals(2, cartes.size());
+        assertSame(premiere, cartes.get(0));
+        assertSame(seconde, cartes.get(1));
+        assertTrue(borne.getCartesJoueur(bruno).isEmpty());
+    }
+
+    @Test
+    void uneBorneEstPleineApresTroisCartesEtRefuseLaQuatrieme() {
+        remplir(alice);
+
+        assertTrue(borne.estPleine(alice));
+        assertFalse(borne.estPleine(bruno));
+        assertFalse(borne.ajouterCarte(carte(9), alice));
+        assertEquals(Borne.CARTES_PAR_COTE, borne.getCartesJoueur(alice).size());
+    }
+
+    @Test
+    void lePremierJoueurAAvoirPoseTroisCartesEstMemorise() {
+        remplir(bruno);
+        remplir(alice);
+
+        assertSame(bruno, borne.getPremierJoueurComplet());
+    }
+
+    @Test
+    void revendiquerMemoriseLeJoueur() {
+        borne.revendiquer(alice);
+
+        assertTrue(borne.estRevendiquee());
+        assertSame(alice, borne.getRevendiqueePar());
+    }
+
+    @Test
+    void uneBorneDejaRevendiqueeNeLEstPasDeNouveau() {
+        borne.revendiquer(alice);
+
+        assertThrows(IllegalStateException.class, () -> borne.revendiquer(bruno));
+        assertSame(alice, borne.getRevendiqueePar());
+    }
+
+    @Test
+    void onNePoseAucuneCarteSurUneBorneRevendiquee() {
+        borne.revendiquer(alice);
+
+        assertFalse(borne.ajouterCarte(carte(6), bruno));
+        assertTrue(borne.getCartesJoueur(bruno).isEmpty());
+    }
+
+    @Test
+    void laListeDesCartesEstEnLectureSeule() {
+        borne.ajouterCarte(carte(2), alice);
+
+        final List<Carte> cartes = borne.getCartesJoueur(alice);
+
+        assertThrows(UnsupportedOperationException.class, cartes::clear);
+    }
+
+    @Test
+    void lesArgumentsNulsSontRefuses() {
+        assertThrows(NullPointerException.class, () -> borne.ajouterCarte(null, alice));
+        assertThrows(NullPointerException.class, () -> borne.ajouterCarte(carte(1), null));
+        assertThrows(NullPointerException.class, () -> borne.revendiquer(null));
+        assertThrows(NullPointerException.class, () -> borne.getCartesJoueur(null));
+        assertThrows(NullPointerException.class, () -> borne.estPleine(null));
+    }
+
+    @Test
+    void unNumeroDeBorneNonPositifEstRefuse() {
+        assertThrows(IllegalArgumentException.class, () -> new Borne(0));
+    }
+}
