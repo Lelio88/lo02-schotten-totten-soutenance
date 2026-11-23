@@ -17,6 +17,11 @@ public class Defausse {
     /** Cartes défaussées, de la plus ancienne à la plus récente. */
     private final List<Carte> cartes = new ArrayList<>();
 
+    /** Crée une défausse vide. */
+    public Defausse() {
+        // Aucune initialisation : la liste des cartes est déjà vide.
+    }
+
     /**
      * Ajoute une carte au-dessus de la défausse.
      *
