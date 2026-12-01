@@ -5,6 +5,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
 import schottentotten.modele.cartes.CarteClan;
+import schottentotten.modele.exceptions.RevendicationInvalideException;
 import schottentotten.modele.joueurs.Joueur;
 
 /**
@@ -34,10 +35,12 @@ public final class Revendication {
      * @param cartesRestantes cartes Clan pas encore posées sur le plateau, main du revendiquant
      *        comprise
      * @return {@code true} si la revendication est valable
+     * @throws RevendicationInvalideException si l'évaluation d'une borne aux côtés complets échoue
      * @throws UnsupportedOperationException si un côté contient une carte autre qu'une carte Clan
      */
     public static boolean estPossible(final Borne borne, final Joueur revendiquant,
-            final Joueur adversaire, final Collection<CarteClan> cartesRestantes) {
+            final Joueur adversaire, final Collection<CarteClan> cartesRestantes)
+            throws RevendicationInvalideException {
         Objects.requireNonNull(borne, "borne");
         Objects.requireNonNull(cartesRestantes, "cartesRestantes");
         if (borne.estRevendiquee() || !borne.estPleine(revendiquant)) {

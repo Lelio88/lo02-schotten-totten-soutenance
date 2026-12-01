@@ -13,6 +13,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import schottentotten.modele.cartes.Couleur;
 import schottentotten.modele.joueurs.Joueur;
+import schottentotten.modele.cartes.CarteClan;
+import schottentotten.modele.plateau.Borne;
 import schottentotten.modele.plateau.Pioche;
 
 /** Tests de {@link Partie}. */
@@ -179,4 +181,36 @@ class PartieTest {
         assertThrows(IllegalArgumentException.class, () -> partie.initialiserPartie(alice, bruno));
     }
 
+    private void poser(final Borne borne, final Joueur joueur, final Couleur couleur,
+            final int... forces) {
+        for (final int force : forces) {
+            borne.ajouterCarte(new CarteClan("test", couleur, force), joueur);
+        }
+    }
+
+    @Test
+    void revendiquerBorneAccepteUneFormationQueLAdversaireNePeutPasBattre() {
+        final Borne borne = partie.getBornes().get(0);
+        poser(borne, alice, Couleur.ROUGE, 7, 8, 9);
+
+        assertTrue(partie.revendiquerBorne(borne, alice));
+        assertSame(alice, borne.getRevendiqueePar());
+    }
+
+    @Test
+    void revendiquerBorneRefuseUneFormationQueLAdversairePeutEncoreBattre() {
+        final Borne borne = partie.getBornes().get(0);
+        poser(borne, alice, Couleur.ROUGE, 1, 2, 4);
+
+        assertFalse(partie.revendiquerBorne(borne, alice));
+        assertFalse(borne.estRevendiquee());
+    }
+
+    @Test
+    void revendiquerBorneRefuseUnJoueurEtranger() {
+        final Borne borne = partie.getBornes().get(0);
+        final JoueurDeTest intrus = new JoueurDeTest("Intrus");
+
+        assertThrows(IllegalArgumentException.class, () -> partie.revendiquerBorne(borne, intrus));
+    }
 }

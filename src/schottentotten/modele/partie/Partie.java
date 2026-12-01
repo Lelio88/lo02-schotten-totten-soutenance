@@ -2,8 +2,11 @@ package schottentotten.modele.partie;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Set;
 import java.util.Objects;
+import java.util.stream.Collectors;
 import schottentotten.modele.cartes.Carte;
 import schottentotten.modele.cartes.CarteClan;
 import schottentotten.modele.cartes.Couleur;
@@ -12,7 +15,9 @@ import schottentotten.modele.plateau.Borne;
 import schottentotten.modele.plateau.Defausse;
 import schottentotten.modele.plateau.Pioche;
 import schottentotten.modele.exceptions.PiocheException;
+import schottentotten.modele.exceptions.RevendicationInvalideException;
 import schottentotten.modele.exceptions.SchottenTottenException;
+import schottentotten.modele.plateau.Revendication;
 
 /**
  * Partie de Schotten Totten : plateau, pioche, défausse, joueurs et déroulement des tours.
@@ -50,6 +55,9 @@ public final class Partie {
 
     /** Bornes de la frontière, de la première à la dernière. */
     private List<Borne> bornes = new ArrayList<>();
+
+    /** Les cinquante-quatre cartes Clan de la partie, posées ou non. */
+    private List<CarteClan> cartesClan = new ArrayList<>();
 
     /** Pioche de la partie, absente tant qu'elle n'est pas initialisée. */
     private Pioche pioche;
@@ -102,7 +110,8 @@ public final class Partie {
         for (int numero = 1; numero <= NOMBRE_BORNES; numero++) {
             bornes.add(new Borne(numero));
         }
-        pioche = new Pioche(creerCartesClan());
+        cartesClan = creerCartesClan();
+        pioche = new Pioche(cartesClan);
         pioche.melanger();
         defausse = new Defausse();
         joueurs = new ArrayList<>(List.of(premier, second));
@@ -142,6 +151,33 @@ public final class Partie {
      */
     public boolean verifierFinPartie() {
         return getVainqueur() != null;
+    }
+
+    /**
+     * Revendique une borne pour un joueur si les règles le permettent.
+     *
+     * @param borne borne visée
+     * @param joueur joueur qui revendique
+     * @return {@code true} si la borne lui est attribuée, {@code false} si la revendication est
+     *         refusée (la borne reste inchangée)
+     * @throws RevendicationInvalideException si la borne ne peut être évaluée ou attribuée
+     * @throws IllegalArgumentException si le joueur ne participe pas à la partie
+     * @throws IllegalStateException si la partie n'est pas initialisée
+     */
+    public boolean revendiquerBorne(final Borne borne, final Joueur joueur)
+            throws RevendicationInvalideException {
+        if (joueurActuel == null) {
+            throw new IllegalStateException("La partie n'est pas initialisée");
+        }
+        if (!joueurs.contains(joueur)) {
+            throw new IllegalArgumentException("Ce joueur ne participe pas à la partie");
+        }
+        final Joueur adversaire = joueurs.get(0) == joueur ? joueurs.get(1) : joueurs.get(0);
+        if (!Revendication.estPossible(borne, joueur, adversaire, cartesNonPosees())) {
+            return false;
+        }
+        borne.revendiquer(joueur);
+        return true;
     }
 
     /**
@@ -208,14 +244,29 @@ public final class Partie {
      *
      * @return les cartes, rangées par couleur puis par force
      */
-    private static List<Carte> creerCartesClan() {
-        final List<Carte> cartes = new ArrayList<>();
+    private static List<CarteClan> creerCartesClan() {
+        final List<CarteClan> cartes = new ArrayList<>();
         for (final Couleur couleur : Couleur.values()) {
             for (int force = FORCE_MIN; force <= FORCE_MAX; force++) {
                 cartes.add(new CarteClan(couleur + " " + force, couleur, force));
             }
         }
         return cartes;
+    }
+
+    /**
+     * Donne les cartes Clan qui ne sont posées sur aucune borne, main des joueurs comprise.
+     *
+     * @return ces cartes, dans l'ordre de création
+     */
+    private List<CarteClan> cartesNonPosees() {
+        final Set<Carte> posees = Collections.newSetFromMap(new IdentityHashMap<>());
+        for (final Borne borne : bornes) {
+            for (final Joueur joueur : joueurs) {
+                posees.addAll(borne.getCartesJoueur(joueur));
+            }
+        }
+        return cartesClan.stream().filter(c -> !posees.contains(c)).collect(Collectors.toList());
     }
 
     private boolean possedeAssezDeBornes(final Joueur joueur) {
