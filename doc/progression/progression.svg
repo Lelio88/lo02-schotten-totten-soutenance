@@ -5,7 +5,7 @@
 </defs>
 <rect width="1690" height="584" fill="#FBF6E9"/>
 <text x="20" y="40" font-size="26" font-weight="700" fill="#2B1B0E">Schotten Totten : qui fait quoi, et dans quel ordre</text>
-<text x="20" y="66" font-size="14" fill="#5A3A1B">Avancement : Lelio 0 / 47 points · Pierre 0 / 48 points</text>
+<text x="20" y="66" font-size="14" fill="#5A3A1B">Avancement : Lelio 14 / 47 points · Pierre 0 / 48 points</text>
 <g font-size="12" fill="#2B1B0E">
 <rect x="20" y="82" width="16" height="16" rx="4" fill="#3F6A9A"/><text x="42" y="95">Tâche de Lelio</text>
 <rect x="150" y="82" width="16" height="16" rx="4" fill="#E8A33D"/><text x="172" y="95">Tâche de Pierre</text>
@@ -53,9 +53,9 @@
 <line x1="1620" y1="198" x2="1620" y2="508" stroke="#B03A2E" stroke-width="1.5" stroke-dasharray="5 4"/>
 <rect x="1555.2" y="174" width="126.80000000000001" height="24" rx="12" fill="#B03A2E"/>
 <text x="1618.6000000000001" y="190" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">Remise sur Moodle</text>
-<line x1="140" y1="208" x2="140" y2="508" stroke="#1E8449" stroke-width="2.5"/>
-<rect x="102" y="508" width="76" height="20" rx="10" fill="#1E8449"/>
-<text x="140" y="522" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">Aujourd'hui</text>
+<line x1="380" y1="208" x2="380" y2="508" stroke="#1E8449" stroke-width="2.5"/>
+<rect x="342" y="508" width="76" height="20" rx="10" fill="#1E8449"/>
+<text x="380" y="522" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">Aujourd'hui</text>
 <path d="M186 406 C186 358 210 354 210 306" fill="none" stroke="#5A3A1B" stroke-width="1.8" marker-end="url(#pointe)"/>
 <path d="M186 306 C186 354 290 358 290 406" fill="none" stroke="#5A3A1B" stroke-width="1.8" marker-end="url(#pointe)"/>
 <path d="M266 406 C266 358 330 354 330 306" fill="none" stroke="#5A3A1B" stroke-width="1.8" marker-end="url(#pointe)"/>
@@ -65,11 +65,11 @@
 <path d="M866 306 C866 354 890 358 890 406" fill="none" stroke="#5A3A1B" stroke-width="1.8" marker-end="url(#pointe)"/>
 <path d="M1026 406 C1026 358 1050 354 1050 306" fill="none" stroke="#5A3A1B" stroke-width="1.8" marker-end="url(#pointe)"/>
 <clipPath id="c-L1"><rect x="120" y="240" width="76" height="66" rx="9"/></clipPath>
-<rect x="120" y="240" width="76" height="66" rx="9" fill="#3F6A9A" stroke="#2B1B0E" stroke-opacity="0.55"/><text x="158" y="261" text-anchor="middle" font-size="12.5" font-weight="700" fill="#FFFFFF">L1 · 4 pts</text><text x="158" y="279" text-anchor="middle" font-size="11.5" fill="#FFFFFF">Plateau</text>
+<rect x="120" y="240" width="76" height="66" rx="9" fill="#3F6A9A" stroke="#2B1B0E" stroke-opacity="0.55"/><rect x="120" y="240" width="76" height="66" fill="#24456B" clip-path="url(#c-L1)"/><text x="158" y="261" text-anchor="middle" font-size="12.5" font-weight="700" fill="#FFFFFF">L1 · 4 pts</text><text x="158" y="279" text-anchor="middle" font-size="11.5" fill="#FFFFFF">Plateau</text><text x="190" y="300" text-anchor="end" font-size="10" font-weight="700" fill="#FFFFFF">100 %</text>
 <clipPath id="c-L2"><rect x="200" y="240" width="116" height="66" rx="9"/></clipPath>
-<rect x="200" y="240" width="116" height="66" rx="9" fill="#3F6A9A" stroke="#2B1B0E" stroke-opacity="0.55"/><text x="258" y="261" text-anchor="middle" font-size="12.5" font-weight="700" fill="#FFFFFF">L2 · 5 pts</text><text x="258" y="279" text-anchor="middle" font-size="11.5" fill="#FFFFFF">Combinaisons</text>
+<rect x="200" y="240" width="116" height="66" rx="9" fill="#3F6A9A" stroke="#2B1B0E" stroke-opacity="0.55"/><rect x="200" y="240" width="116" height="66" fill="#24456B" clip-path="url(#c-L2)"/><text x="258" y="261" text-anchor="middle" font-size="12.5" font-weight="700" fill="#FFFFFF">L2 · 5 pts</text><text x="258" y="279" text-anchor="middle" font-size="11.5" fill="#FFFFFF">Combinaisons</text><text x="310" y="300" text-anchor="end" font-size="10" font-weight="700" fill="#FFFFFF">100 %</text>
 <clipPath id="c-L4"><rect x="320" y="240" width="76" height="66" rx="9"/></clipPath>
-<rect x="320" y="240" width="76" height="66" rx="9" fill="#3F6A9A" stroke="#2B1B0E" stroke-opacity="0.55"/><text x="358" y="261" text-anchor="middle" font-size="12.5" font-weight="700" fill="#FFFFFF">L4 · 5 pts</text><text x="358" y="279" text-anchor="middle" font-size="11.5" fill="#FFFFFF">Partie</text>
+<rect x="320" y="240" width="76" height="66" rx="9" fill="#3F6A9A" stroke="#2B1B0E" stroke-opacity="0.55"/><rect x="320" y="240" width="76" height="66" fill="#24456B" clip-path="url(#c-L4)"/><text x="358" y="261" text-anchor="middle" font-size="12.5" font-weight="700" fill="#FFFFFF">L4 · 5 pts</text><text x="358" y="279" text-anchor="middle" font-size="11.5" fill="#FFFFFF">Partie</text><text x="390" y="300" text-anchor="end" font-size="10" font-weight="700" fill="#FFFFFF">100 %</text>
 <clipPath id="c-L5"><rect x="400" y="240" width="116" height="66" rx="9"/></clipPath>
 <rect x="400" y="240" width="116" height="66" rx="9" fill="#3F6A9A" stroke="#2B1B0E" stroke-opacity="0.55"/><text x="458" y="261" text-anchor="middle" font-size="12.5" font-weight="700" fill="#FFFFFF">L5 · 6 pts</text><text x="458" y="279" text-anchor="middle" font-size="11.5" fill="#FFFFFF">Cartes tactiques</text>
 <clipPath id="c-L3"><rect x="520" y="240" width="116" height="66" rx="9"/></clipPath>

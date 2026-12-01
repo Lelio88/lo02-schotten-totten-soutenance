@@ -16,5 +16,8 @@
 ## Phases suivantes
 
 - Environnement de développement : Maven (wrapper), JUnit 5, CI GitHub Actions, squelette des packages MVC documenté (`package-info.java`).
-- Phase 2 (moteur en ligne de commande) : non commencée, aucune classe Java.
+- Phase 2 (moteur en ligne de commande) : en cours.
+  - Fait et testé : `Pioche`, `Defausse`, `Borne` (côtés, capacité, revendication, gagnant d'une borne), `Combinaison`, `Partie` (Singleton, distribution, tours, fin de partie).
+  - À faire : revendication avec preuve d'imbattabilité, cartes tactiques et variante, extensions, vue CLI, sauvegarde.
+  - Différences avec le diagramme v2, à reporter dans le diagramme final : `initialiserPartie` prend les deux joueurs ; `Partie.getVainqueur()` s'ajoute ; `Borne` expose `getPremierJoueurComplet()` et `estRevendiquee()` ; `evaluerGagnant()` ne modifie pas la borne ; `Combinaison.determiner` prend des cartes Clan.
 - Phase 3 (interface graphique MVC) : non commencée.
