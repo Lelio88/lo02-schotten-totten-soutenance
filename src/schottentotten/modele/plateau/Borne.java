@@ -134,8 +134,8 @@ public class Borne {
     }
         final Joueur premier = joueurs.get(0);
         final Joueur second = joueurs.get(1);
-        final List<CarteClan> cartesPremier = enCartesClan(getCartesJoueur(premier));
-        final List<CarteClan> cartesSecond = enCartesClan(getCartesJoueur(second));
+        final List<CarteClan> cartesPremier = getCartesClanJoueur(premier);
+        final List<CarteClan> cartesSecond = getCartesClanJoueur(second);
 
         final Combinaison combinaisonPremier = Combinaison.determiner(cartesPremier);
         final Combinaison combinaisonSecond = Combinaison.determiner(cartesSecond);
@@ -151,15 +151,15 @@ public class Borne {
     }
 
     /**
-     * Convertit des cartes posées en cartes Clan.
+     * Donne les cartes posées du côté d'un joueur, typées Clan.
      *
-     * @param cartes cartes d'un côté de la borne
-     * @return les mêmes cartes, typées Clan
+     * @param joueur joueur concerné
+     * @return une copie des cartes, dans l'ordre de pose
      * @throws UnsupportedOperationException si l'une d'elles n'est pas une carte Clan
      */
-    private static List<CarteClan> enCartesClan(final List<Carte> cartes) {
+    List<CarteClan> getCartesClanJoueur(final Joueur joueur) {
         final List<CarteClan> cartesClan = new ArrayList<>();
-        for (final Carte carte : cartes) {
+        for (final Carte carte : getCartesJoueur(joueur)) {
             if (!(carte instanceof CarteClan)) {
                 throw new UnsupportedOperationException(
                         "Seules les cartes Clan sont évaluées pour l'instant : " + carte.getNom());
