@@ -22,8 +22,8 @@ class DefausseTest {
     @Test
     void defausserConserveLOrdreDesCartes() {
         final Defausse defausse = new Defausse();
-        final Carte premiere = new CarteClan(Couleur.ROUGE, 4);
-        final Carte seconde = new CarteClan(Couleur.JAUNE, 9);
+        final Carte premiere = new CarteClan("test", Couleur.ROUGE, 4);
+        final Carte seconde = new CarteClan("test", Couleur.JAUNE, 9);
 
         defausse.defausser(premiere);
         defausse.defausser(seconde);
@@ -37,7 +37,7 @@ class DefausseTest {
     @Test
     void laListeRenduePeutPasEtreModifieeDeLExterieur() {
         final Defausse defausse = new Defausse();
-        defausse.defausser(new CarteClan(Couleur.BLEU, 1));
+        defausse.defausser(new CarteClan("test", Couleur.BLEU, 1));
 
         final List<Carte> cartes = defausse.getCartes();
 

@@ -20,9 +20,9 @@ class PiocheTest {
 
     private static List<Carte> troisCartes() {
         return new ArrayList<>(List.of(
-                new CarteClan(Couleur.ROUGE, 1),
-                new CarteClan(Couleur.BLEU, 2),
-                new CarteClan(Couleur.VERT, 3)));
+                new CarteClan("test", Couleur.ROUGE, 1),
+                new CarteClan("test", Couleur.BLEU, 2),
+                new CarteClan("test", Couleur.VERT, 3)));
     }
 
     @Test

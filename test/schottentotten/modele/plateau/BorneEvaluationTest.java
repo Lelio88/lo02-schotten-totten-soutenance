@@ -9,6 +9,7 @@ import schottentotten.modele.cartes.Carte;
 import schottentotten.modele.cartes.CarteClan;
 import schottentotten.modele.cartes.Couleur;
 import schottentotten.modele.joueurs.Joueur;
+import schottentotten.modele.partie.Partie;
 
 /** Tests de {@link Borne#evaluerGagnant()}. */
 class BorneEvaluationTest {
@@ -17,6 +18,11 @@ class BorneEvaluationTest {
     private static final class JoueurDeTest extends Joueur {
         JoueurDeTest(final String nom) {
             super(nom);
+        }
+
+        @Override
+        public void jouerTour(final Partie partie) {
+            // Sans effet : ces tests ne jouent pas de tour.
         }
     }
 
@@ -33,16 +39,16 @@ class BorneEvaluationTest {
 
     private void poser(final Joueur joueur, final Couleur couleur, final int... forces) {
         for (final int force : forces) {
-            borne.ajouterCarte(new CarteClan(couleur, force), joueur);
+            borne.ajouterCarte(new CarteClan("test", couleur, force), joueur);
         }
     }
 
     @Test
     void laCombinaisonLaPlusForteGagne() {
         poser(alice, Couleur.ROUGE, 3, 4, 5);
-        borne.ajouterCarte(new CarteClan(Couleur.BLEU, 9), bruno);
-        borne.ajouterCarte(new CarteClan(Couleur.VERT, 1), bruno);
-        borne.ajouterCarte(new CarteClan(Couleur.ROUGE, 2), bruno);
+        borne.ajouterCarte(new CarteClan("test", Couleur.BLEU, 9), bruno);
+        borne.ajouterCarte(new CarteClan("test", Couleur.VERT, 1), bruno);
+        borne.ajouterCarte(new CarteClan("test", Couleur.ROUGE, 2), bruno);
 
         assertSame(alice, borne.evaluerGagnant());
     }
@@ -86,7 +92,12 @@ class BorneEvaluationTest {
 
     @Test
     void uneCarteNonClanEstPourLInstantRefusee() {
-        final Carte inconnue = new Carte("Carte tactique") { };
+        final Carte inconnue = new Carte("Carte tactique") {
+            @Override
+            public boolean estJouableSurBorne(final Borne b) {
+                return false;
+            }
+        };
         poser(alice, Couleur.ROUGE, 1, 2);
         borne.ajouterCarte(inconnue, alice);
         poser(bruno, Couleur.BLEU, 4, 5, 6);

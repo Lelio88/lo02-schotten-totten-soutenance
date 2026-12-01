@@ -14,6 +14,7 @@ import schottentotten.modele.cartes.Carte;
 import schottentotten.modele.cartes.CarteClan;
 import schottentotten.modele.cartes.Couleur;
 import schottentotten.modele.joueurs.Joueur;
+import schottentotten.modele.partie.Partie;
 
 /** Tests de {@link Borne}. */
 class BorneTest {
@@ -22,6 +23,11 @@ class BorneTest {
     private static final class JoueurDeTest extends Joueur {
         JoueurDeTest(final String nom) {
             super(nom);
+        }
+
+        @Override
+        public void jouerTour(final Partie partie) {
+            // Sans effet : ces tests ne jouent pas de tour.
         }
     }
 
@@ -37,7 +43,7 @@ class BorneTest {
     }
 
     private static Carte carte(final int force) {
-        return new CarteClan(Couleur.ROUGE, force);
+        return new CarteClan("test", Couleur.ROUGE, force);
     }
 
     private void remplir(final Joueur joueur) {

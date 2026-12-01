@@ -16,7 +16,7 @@ import schottentotten.modele.cartes.Couleur;
 class CombinaisonTest {
 
     private static CarteClan clan(final Couleur couleur, final int force) {
-        return new CarteClan(couleur, force);
+        return new CarteClan("test", couleur, force);
     }
 
     @Test
