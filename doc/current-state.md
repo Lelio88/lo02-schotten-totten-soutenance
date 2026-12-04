@@ -20,4 +20,7 @@
   - Fait et testé : `Pioche`, `Defausse`, `Borne` (côtés, capacité, revendication, gagnant d'une borne), `Combinaison`, `Revendication` (borne complète ou preuve d'imbattabilité), `Partie` (Singleton, distribution, tours, fin de partie, revendication).
   - À faire : cartes tactiques et variante, extensions, vue CLI, sauvegarde.
   - Différences avec le diagramme v2, à reporter dans le diagramme final : `initialiserPartie` prend les deux joueurs ; `Partie.getVainqueur()` s'ajoute ; `Borne` expose `getPremierJoueurComplet()` et `estRevendiquee()` ; `evaluerGagnant()` ne modifie pas la borne ; `Combinaison.determiner` prend des cartes Clan.
-- Phase 3 (interface graphique MVC) : non commencée.
+- Phase 3 (interface graphique MVC) : en cours.
+  - Fait et testé : `ControleurPartie` (point d'entrée des vues : démarrer, poser une carte, revendiquer, jouer un tour) et l'Observer (`ObservateurPartie`, `EvenementPartie`, notifiés par `Partie`).
+  - À faire : fenêtre principale, zone joueur, écran de configuration, branchement de la CLI.
+  - Limite connue : `JoueurPhysique` et `Joueur.revendiquerBorne` agissent directement sur les bornes sans passer par `Partie` ; leurs actions ne sont donc pas notifiées et la revendication contourne la preuve d'imbattabilité.
