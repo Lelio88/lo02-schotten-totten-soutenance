@@ -89,6 +89,11 @@ abstract class Carte {
   + {abstract} estJouableSurBorne(b : Borne) : boolean
 }
 
+interface CarteCombattante {
+  + getCouleur() : Couleur
+  + getForce() : int
+}
+
 class CarteClan {
   - couleur : Couleur
   - force : int
@@ -102,8 +107,15 @@ class TroupeElite <<Joker, Espion, PorteBouclier>> {
   - couleur : Couleur
   - force : int
 }
-class ModeCombat <<ColinMaillard, CombatBoue>>
-class Ruse <<ChasseurTete, Stratege, Banshee, Traitre>>
+class ModeCombat <<ColinMaillard, CombatBoue>> {
+  - capacite : int
+  - sansCombinaison : boolean
+}
+class Ruse <<ChasseurTete, Stratege, Banshee, Traitre>> {
+  + viser(carte : Carte, destination : Borne)
+  + choisirPioches(n : int)
+  + remettre(p : Partie, cartes : List)
+}
 
 class CarteExtension {
   + appliquerEffetExtension(p : Partie, b : Borne)
@@ -139,6 +151,8 @@ Strategie <|.. StrategieOffensive
 
 ' --- Cartes ---
 Carte <|-- CarteClan
+CarteCombattante <|.. CarteClan
+CarteCombattante <|.. TroupeElite
 Carte <|-- CarteTactique
 Carte <|-- CarteExtension
 CarteTactique <|-- TroupeElite

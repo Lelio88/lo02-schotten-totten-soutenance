@@ -2,14 +2,20 @@ package schottentotten.modele.partie;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.stream.Collectors;
 import schottentotten.modele.cartes.Carte;
 import schottentotten.modele.cartes.CarteClan;
+import schottentotten.modele.cartes.CarteTactique;
+import schottentotten.modele.cartes.ModeCombat;
+import schottentotten.modele.cartes.Ruse;
+import schottentotten.modele.cartes.TroupeElite;
 import schottentotten.modele.cartes.Couleur;
 import schottentotten.modele.exceptions.CoupInvalideException;
 import schottentotten.modele.joueurs.Joueur;
@@ -44,6 +50,9 @@ public final class Partie {
     /** Nombre de cartes en main au début de la partie. */
     public static final int CARTES_EN_MAIN = 6;
 
+    /** Nombre de cartes en main au début d'une partie avec la variante tactique. */
+    public static final int CARTES_EN_MAIN_TACTIQUE = 7;
+
     /** Nombre de bornes qui font gagner, où qu'elles soient. */
     public static final int BORNES_POUR_GAGNER = 5;
 
@@ -67,6 +76,12 @@ public final class Partie {
 
     /** Pioche de la partie, absente tant qu'elle n'est pas initialisée. */
     private Pioche pioche;
+
+    /** Pioche des cartes Tactique, vide si la variante tactique n'est pas jouée. */
+    private Pioche piocheTactique;
+
+    /** Nombre de cartes Tactique jouées par chaque joueur depuis le début de la partie. */
+    private final Map<Joueur, Integer> tactiquesJouees = new HashMap<>();
 
     /** Défausse de la partie, absente tant qu'elle n'est pas initialisée. */
     private Defausse defausse;
@@ -106,7 +121,25 @@ public final class Partie {
      * @throws NullPointerException si un joueur est absent
      * @throws IllegalArgumentException si les joueurs sont identiques ou ont déjà des cartes en main
      */
-    public void initialiserPartie(final Joueur premier, final Joueur second) throws PiocheException{
+    public void initialiserPartie(final Joueur premier, final Joueur second) throws PiocheException {
+        initialiserPartie(premier, second, false);
+    }
+
+    /**
+     * Prépare une nouvelle partie, avec ou sans la variante tactique.
+     *
+     * <p>Avec la variante, les dix cartes Tactique forment une seconde pioche et chaque joueur
+     * reçoit {@value #CARTES_EN_MAIN_TACTIQUE} cartes Clan au lieu de {@value #CARTES_EN_MAIN}.</p>
+     *
+     * @param premier joueur qui commence
+     * @param second autre joueur
+     * @param varianteTactique {@code true} pour jouer avec les cartes Tactique
+     * @throws PiocheException si la pioche ne suffit pas à distribuer les mains
+     * @throws NullPointerException si un joueur est absent
+     * @throws IllegalArgumentException si les joueurs sont identiques ou ont déjà des cartes en main
+     */
+    public void initialiserPartie(final Joueur premier, final Joueur second,
+            final boolean varianteTactique) throws PiocheException {
         Objects.requireNonNull(premier, "premier");
         Objects.requireNonNull(second, "second");
         if (premier == second) {
@@ -124,7 +157,11 @@ public final class Partie {
         pioche.melanger();
         defausse = new Defausse();
         joueurs = new ArrayList<>(List.of(premier, second));
-        for (int i = 0; i < CARTES_EN_MAIN; i++) {
+        piocheTactique = new Pioche(varianteTactique ? creerCartesTactique() : List.of());
+        piocheTactique.melanger();
+        tactiquesJouees.clear();
+        final int cartesEnMain = varianteTactique ? CARTES_EN_MAIN_TACTIQUE : CARTES_EN_MAIN;
+        for (int i = 0; i < cartesEnMain; i++) {
             for (final Joueur joueur : joueurs) {
                 joueur.piocher(pioche);
             }
@@ -209,8 +246,105 @@ public final class Partie {
         if (joueurActuel == null) {
             throw new IllegalStateException("La partie n'est pas initialisée");
         }
-        joueur.jouerCarte(carte, borne);
+        if (carte instanceof CarteTactique) {
+            jouerTactique(joueur, (CarteTactique) carte, borne);
+        } else {
+            joueur.jouerCarte(carte, borne);
+        }
         notifier(EvenementPartie.CARTE_POSEE);
+    }
+
+    /**
+     * Joue une carte Tactique : une troupe d'élite se pose comme une carte Clan, un mode de combat
+     * reste à côté de la borne et une ruse agit puis rejoint la défausse.
+     *
+     * @param joueur joueur qui joue la carte
+     * @param carte carte Tactique de sa main
+     * @param borne borne visée (pour une ruse, celle où se trouve la carte visée)
+     * @throws CoupInvalideException si le coup est refusé ; la partie reste inchangée
+     */
+    private void jouerTactique(final Joueur joueur, final CarteTactique carte, final Borne borne)
+            throws CoupInvalideException {
+        if (nombreTactiquesJouees(joueur) > nombreTactiquesJouees(adversaireDe(joueur))) {
+            throw new CoupInvalideException(
+                    joueur.getNom() + " a déjà joué plus de cartes Tactique que son adversaire.");
+        }
+        if (carte instanceof TroupeElite) {
+            joueur.jouerCarte(carte, borne);
+        } else {
+            jouerModeOuRuse(joueur, carte, borne);
+        }
+        tactiquesJouees.merge(joueur, 1, Integer::sum);
+    }
+
+    /**
+     * Joue un mode de combat ou une ruse de la main d'un joueur.
+     *
+     * @param joueur joueur qui joue la carte
+     * @param carte mode de combat ou ruse
+     * @param borne borne visée
+     * @throws CoupInvalideException si la carte n'est pas en main ou n'est pas jouable
+     */
+    private void jouerModeOuRuse(final Joueur joueur, final CarteTactique carte, final Borne borne)
+            throws CoupInvalideException {
+        if (borne == null || !joueur.getMain().contains(carte)
+                || !carte.estJouableSurBorne(borne, joueur)) {
+            throw new CoupInvalideException("Impossible de jouer " + carte.getNom() + ".");
+        }
+        try {
+            carte.appliquerEffet(borne, this);
+        } catch (CoupInvalideException e) {
+            throw e;
+        } catch (SchottenTottenException e) {
+            throw new CoupInvalideException(e.getMessage());
+        }
+        joueur.getMain().remove(carte);
+        if (carte instanceof Ruse) {
+            defausse.defausser(carte);
+        }
+    }
+
+    /**
+     * Donne le nombre de cartes Tactique qu'un joueur a jouées.
+     *
+     * @param joueur joueur concerné
+     * @return ce nombre, zéro au début de la partie
+     */
+    public int nombreTactiquesJouees(final Joueur joueur) {
+        return tactiquesJouees.getOrDefault(joueur, 0);
+    }
+
+    /**
+     * Donne la pioche des cartes Tactique.
+     *
+     * @return la pioche, vide si la variante tactique n'est pas jouée, ou {@code null} si la
+     *         partie n'est pas initialisée
+     */
+    public Pioche getPiocheTactique() {
+        return piocheTactique;
+    }
+
+    private Joueur adversaireDe(final Joueur joueur) {
+        return joueurs.get(0) == joueur ? joueurs.get(1) : joueurs.get(0);
+    }
+
+    /**
+     * Crée les dix cartes Tactique du jeu.
+     *
+     * @return deux jokers, un espion, un porte-bouclier, deux modes de combat et quatre ruses
+     */
+    private static List<CarteTactique> creerCartesTactique() {
+        final List<CarteTactique> cartes = new ArrayList<>();
+        cartes.add(new TroupeElite("Joker"));
+        cartes.add(new TroupeElite("Joker"));
+        cartes.add(new TroupeElite("Espion"));
+        cartes.add(new TroupeElite("Porte-Bouclier"));
+        cartes.add(ModeCombat.colinMaillard());
+        cartes.add(ModeCombat.combatDeBoue());
+        for (final Ruse.Type type : Ruse.Type.values()) {
+            cartes.add(new Ruse(type));
+        }
+        return cartes;
     }
 
     /**

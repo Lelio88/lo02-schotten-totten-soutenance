@@ -5,7 +5,7 @@
 </defs>
 <rect width="1690" height="584" fill="#FBF6E9"/>
 <text x="20" y="40" font-size="26" font-weight="700" fill="#2B1B0E">Schotten Totten : qui fait quoi, et dans quel ordre</text>
-<text x="20" y="66" font-size="14" fill="#5A3A1B">Avancement : Lelio 25 / 47 points · Pierre 0 / 48 points</text>
+<text x="20" y="66" font-size="14" fill="#5A3A1B">Avancement : Lelio 31 / 47 points · Pierre 0 / 48 points</text>
 <g font-size="12" fill="#2B1B0E">
 <rect x="20" y="82" width="16" height="16" rx="4" fill="#3F6A9A"/><text x="42" y="95">Tâche de Lelio</text>
 <rect x="150" y="82" width="16" height="16" rx="4" fill="#E8A33D"/><text x="172" y="95">Tâche de Pierre</text>
@@ -71,7 +71,7 @@
 <clipPath id="c-L4"><rect x="320" y="240" width="76" height="66" rx="9"/></clipPath>
 <rect x="320" y="240" width="76" height="66" rx="9" fill="#3F6A9A" stroke="#2B1B0E" stroke-opacity="0.55"/><rect x="320" y="240" width="76" height="66" fill="#24456B" clip-path="url(#c-L4)"/><text x="358" y="261" text-anchor="middle" font-size="12.5" font-weight="700" fill="#FFFFFF">L4 · 5 pts</text><text x="358" y="279" text-anchor="middle" font-size="11.5" fill="#FFFFFF">Partie</text><text x="390" y="300" text-anchor="end" font-size="10" font-weight="700" fill="#FFFFFF">100 %</text>
 <clipPath id="c-L5"><rect x="400" y="240" width="116" height="66" rx="9"/></clipPath>
-<rect x="400" y="240" width="116" height="66" rx="9" fill="#3F6A9A" stroke="#2B1B0E" stroke-opacity="0.55"/><text x="458" y="261" text-anchor="middle" font-size="12.5" font-weight="700" fill="#FFFFFF">L5 · 6 pts</text><text x="458" y="279" text-anchor="middle" font-size="11.5" fill="#FFFFFF">Cartes tactiques</text>
+<rect x="400" y="240" width="116" height="66" rx="9" fill="#3F6A9A" stroke="#2B1B0E" stroke-opacity="0.55"/><rect x="400" y="240" width="116" height="66" fill="#24456B" clip-path="url(#c-L5)"/><text x="458" y="261" text-anchor="middle" font-size="12.5" font-weight="700" fill="#FFFFFF">L5 · 6 pts</text><text x="458" y="279" text-anchor="middle" font-size="11.5" fill="#FFFFFF">Cartes tactiques</text><text x="510" y="300" text-anchor="end" font-size="10" font-weight="700" fill="#FFFFFF">100 %</text>
 <clipPath id="c-L3"><rect x="520" y="240" width="116" height="66" rx="9"/></clipPath>
 <rect x="520" y="240" width="116" height="66" rx="9" fill="#3F6A9A" stroke="#2B1B0E" stroke-opacity="0.55"/><rect x="520" y="240" width="116" height="66" fill="#24456B" clip-path="url(#c-L3)"/><text x="578" y="261" text-anchor="middle" font-size="12.5" font-weight="700" fill="#FFFFFF">L3 · 6 pts</text><text x="578" y="279" text-anchor="middle" font-size="11.5" fill="#FFFFFF">Revendication</text><text x="630" y="300" text-anchor="end" font-size="10" font-weight="700" fill="#FFFFFF">100 %</text>
 <clipPath id="c-L6"><rect x="640" y="240" width="36" height="66" rx="9"/></clipPath>

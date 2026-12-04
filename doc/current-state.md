@@ -18,8 +18,10 @@
 - Environnement de développement : Maven (wrapper), JUnit 5, CI GitHub Actions, squelette des packages MVC documenté (`package-info.java`).
 - Phase 2 (moteur en ligne de commande) : en cours.
   - Fait et testé : `Pioche`, `Defausse`, `Borne` (côtés, capacité, revendication, gagnant d'une borne), `Combinaison`, `Revendication` (borne complète ou preuve d'imbattabilité), `Partie` (Singleton, distribution, tours, fin de partie, revendication).
-  - À faire : cartes tactiques et variante, extensions, vue CLI, sauvegarde.
-  - Différences avec le diagramme v2, à reporter dans le diagramme final : `initialiserPartie` prend les deux joueurs ; `Partie.getVainqueur()` s'ajoute ; `Borne` expose `getPremierJoueurComplet()` et `estRevendiquee()` ; `evaluerGagnant()` ne modifie pas la borne ; `Combinaison.determiner` prend des cartes Clan.
+  - Fait et testé (cartes tactiques) : troupes d'élite dans les formations (interface `CarteCombattante`), modes de combat (Colin-Maillard, Combat de Boue) portés par `Borne`, ruses (Chasseur de Tête, Stratège, Banshee, Traître), variante tactique de `Partie` (pioche Tactique, 7 cartes en main, une carte Tactique jouée au plus de plus que l'adversaire).
+  - À faire : extensions, vue CLI, sauvegarde.
+  - Limites connues de la variante : la preuve d'imbattabilité d'une revendication ne tient pas compte des troupes d'élite que l'adversaire pourrait encore poser ; `JoueurPhysique` ne pioche que dans la pioche Clan et ne propose pas encore les cartes Tactique.
+  - Différences avec le diagramme v2, à reporter dans le diagramme final : `initialiserPartie` prend les deux joueurs ; `Partie.getVainqueur()` s'ajoute ; `Borne` expose `getPremierJoueurComplet()` et `estRevendiquee()` ; `evaluerGagnant()` ne modifie pas la borne ; `Combinaison.determiner` prend des cartes combattantes ; `Borne` ajoute `getCapacite()`, `getModeCombat()`, `setModeCombat()`, `retirerCarte()` et `formationBat()` ; `Partie` ajoute `getPiocheTactique()`, `nombreTactiquesJouees()` et un `initialiserPartie` à variante.
 - Phase 3 (interface graphique MVC) : en cours.
   - Fait et testé : `ControleurPartie` (point d'entrée des vues : démarrer, poser une carte, revendiquer, jouer un tour) et l'Observer (`ObservateurPartie`, `EvenementPartie`, notifiés par `Partie`).
   - À faire : fenêtre principale, zone joueur, écran de configuration, branchement de la CLI.
