@@ -12,6 +12,8 @@ import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import schottentotten.modele.cartes.Couleur;
+import schottentotten.modele.exceptions.PiocheException;
+import schottentotten.modele.exceptions.RevendicationInvalideException;
 import schottentotten.modele.joueurs.Joueur;
 import schottentotten.modele.cartes.CarteClan;
 import schottentotten.modele.plateau.Borne;
@@ -34,7 +36,7 @@ class PartieTest {
         }
 
         @Override
-        public void piocher(final Pioche pioche) {
+        public void piocher(final Pioche pioche) throws PiocheException {
             getMain().add(pioche.tirerCarte());
         }
     }
@@ -44,7 +46,7 @@ class PartieTest {
     private JoueurDeTest bruno;
 
     @BeforeEach
-    void initialiser() {
+    void initialiser() throws Exception {
         partie = Partie.getInstance();
         alice = new JoueurDeTest("Alice");
         bruno = new JoueurDeTest("Bruno");
@@ -52,12 +54,12 @@ class PartieTest {
     }
 
     @Test
-    void getInstanceRendToujoursLaMemePartie() {
+    void getInstanceRendToujoursLaMemePartie() throws Exception {
         assertSame(Partie.getInstance(), Partie.getInstance());
     }
 
     @Test
-    void initialiserCreeNeufBornesNumeroteesEtNonRevendiquees() {
+    void initialiserCreeNeufBornesNumeroteesEtNonRevendiquees() throws Exception {
         assertEquals(Partie.NOMBRE_BORNES, partie.getBornes().size());
         for (int i = 0; i < Partie.NOMBRE_BORNES; i++) {
             assertEquals(i + 1, partie.getBornes().get(i).getNumero());
@@ -66,7 +68,7 @@ class PartieTest {
     }
 
     @Test
-    void initialiserDistribueSixCartesParJoueurEtGardeLeResteDansLaPioche() {
+    void initialiserDistribueSixCartesParJoueurEtGardeLeResteDansLaPioche() throws Exception {
         assertEquals(Partie.CARTES_EN_MAIN, alice.getMain().size());
         assertEquals(Partie.CARTES_EN_MAIN, bruno.getMain().size());
         assertEquals(54 - 2 * Partie.CARTES_EN_MAIN, partie.getPioche().getNombreCartes());
@@ -74,7 +76,7 @@ class PartieTest {
     }
 
     @Test
-    void lesCinquanteQuatreCartesClanSontToutesDifferentes() {
+    void lesCinquanteQuatreCartesClanSontToutesDifferentes() throws Exception {
         final Set<String> cartes = new HashSet<>();
         alice.getMain().forEach(c -> cartes.add(c.getNom()));
         bruno.getMain().forEach(c -> cartes.add(c.getNom()));
@@ -86,13 +88,13 @@ class PartieTest {
     }
 
     @Test
-    void lePremierJoueurCommenceEtLesJoueursSontLesDeux() {
+    void lePremierJoueurCommenceEtLesJoueursSontLesDeux() throws Exception {
         assertSame(alice, partie.getJoueurActuel());
         assertEquals(2, partie.getJoueurs().size());
     }
 
     @Test
-    void changerJoueurAlterneLesDeuxJoueurs() {
+    void changerJoueurAlterneLesDeuxJoueurs() throws Exception {
         partie.changerJoueur();
         assertSame(bruno, partie.getJoueurActuel());
 
@@ -101,7 +103,7 @@ class PartieTest {
     }
 
     @Test
-    void jouerTourFaitJouerLeJoueurActuelPuisPasseLaMain() {
+    void jouerTourFaitJouerLeJoueurActuelPuisPasseLaMain() throws Exception {
         partie.jouerTour();
 
         assertEquals(1, alice.toursJoues);
@@ -110,7 +112,7 @@ class PartieTest {
     }
 
     @Test
-    void jouerTourNePasseLaMainQuSiLaPartieContinue() {
+    void jouerTourNePasseLaMainQuSiLaPartieContinue() throws Exception {
         revendiquer(alice, 1, 2, 3);
 
         partie.jouerTour();
@@ -118,20 +120,21 @@ class PartieTest {
         assertSame(alice, partie.getJoueurActuel());
     }
 
-    private void revendiquer(final Joueur joueur, final int... numeros) {
+    private void revendiquer(final Joueur joueur, final int... numeros)
+            throws RevendicationInvalideException {
         for (final int numero : numeros) {
             partie.getBornes().get(numero - 1).revendiquer(joueur);
         }
     }
 
     @Test
-    void uneNouvellePartieEstEnCours() {
+    void uneNouvellePartieEstEnCours() throws Exception {
         assertFalse(partie.verifierFinPartie());
         assertNull(partie.getVainqueur());
     }
 
     @Test
-    void troisBornesAdjacentesFontGagner() {
+    void troisBornesAdjacentesFontGagner() throws Exception {
         revendiquer(bruno, 4, 5, 6);
 
         assertTrue(partie.verifierFinPartie());
@@ -139,7 +142,7 @@ class PartieTest {
     }
 
     @Test
-    void cinqBornesNonAdjacentesFontGagner() {
+    void cinqBornesNonAdjacentesFontGagner() throws Exception {
         revendiquer(alice, 1, 3, 5, 7, 9);
 
         assertTrue(partie.verifierFinPartie());
@@ -147,14 +150,14 @@ class PartieTest {
     }
 
     @Test
-    void deuxBornesAdjacentesPlusUneIsoleeNeSuffisentPas() {
+    void deuxBornesAdjacentesPlusUneIsoleeNeSuffisentPas() throws Exception {
         revendiquer(alice, 1, 2, 4);
 
         assertFalse(partie.verifierFinPartie());
     }
 
     @Test
-    void troisBornesAdjacentesDeJoueursDifferentsNeSuffisentPas() {
+    void troisBornesAdjacentesDeJoueursDifferentsNeSuffisentPas() throws Exception {
         revendiquer(alice, 1, 3);
         revendiquer(bruno, 2);
 
@@ -162,7 +165,7 @@ class PartieTest {
     }
 
     @Test
-    void reinitialiserRepartDeZero() {
+    void reinitialiserRepartDeZero() throws Exception {
         revendiquer(alice, 1, 2, 3);
         final JoueurDeTest claire = new JoueurDeTest("Claire");
         final JoueurDeTest denis = new JoueurDeTest("Denis");
@@ -175,7 +178,7 @@ class PartieTest {
     }
 
     @Test
-    void initialiserRefuseLesJoueursInvalides() {
+    void initialiserRefuseLesJoueursInvalides() throws Exception {
         assertThrows(NullPointerException.class, () -> partie.initialiserPartie(null, bruno));
         assertThrows(IllegalArgumentException.class, () -> partie.initialiserPartie(alice, alice));
         assertThrows(IllegalArgumentException.class, () -> partie.initialiserPartie(alice, bruno));
@@ -189,7 +192,7 @@ class PartieTest {
     }
 
     @Test
-    void revendiquerBorneAccepteUneFormationQueLAdversaireNePeutPasBattre() {
+    void revendiquerBorneAccepteUneFormationQueLAdversaireNePeutPasBattre() throws Exception {
         final Borne borne = partie.getBornes().get(0);
         poser(borne, alice, Couleur.ROUGE, 7, 8, 9);
 
@@ -198,7 +201,7 @@ class PartieTest {
     }
 
     @Test
-    void revendiquerBorneRefuseUneFormationQueLAdversairePeutEncoreBattre() {
+    void revendiquerBorneRefuseUneFormationQueLAdversairePeutEncoreBattre() throws Exception {
         final Borne borne = partie.getBornes().get(0);
         poser(borne, alice, Couleur.ROUGE, 1, 2, 4);
 
@@ -207,7 +210,7 @@ class PartieTest {
     }
 
     @Test
-    void revendiquerBorneRefuseUnJoueurEtranger() {
+    void revendiquerBorneRefuseUnJoueurEtranger() throws Exception {
         final Borne borne = partie.getBornes().get(0);
         final JoueurDeTest intrus = new JoueurDeTest("Intrus");
 

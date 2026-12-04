@@ -11,6 +11,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 import org.junit.jupiter.api.Test;
+import schottentotten.modele.exceptions.PiocheException;
 import schottentotten.modele.cartes.Carte;
 import schottentotten.modele.cartes.CarteClan;
 import schottentotten.modele.cartes.Couleur;
@@ -26,7 +27,7 @@ class PiocheTest {
     }
 
     @Test
-    void tirerCarteRendLesCartesDansLOrdreDuDessusVersLeDessous() {
+    void tirerCarteRendLesCartesDansLOrdreDuDessusVersLeDessous() throws Exception {
         final List<Carte> cartes = troisCartes();
         final Pioche pioche = new Pioche(cartes, new Random(1));
 
@@ -36,7 +37,7 @@ class PiocheTest {
     }
 
     @Test
-    void laPiocheEstVideUneFoisToutesLesCartesTirees() {
+    void laPiocheEstVideUneFoisToutesLesCartesTirees() throws Exception {
         final Pioche pioche = new Pioche(troisCartes(), new Random(1));
         assertFalse(pioche.estVide());
 
@@ -49,14 +50,14 @@ class PiocheTest {
     }
 
     @Test
-    void tirerDansUnePiocheVideEstRefuse() {
+    void tirerDansUnePiocheVideEstRefuse() throws Exception {
         final Pioche pioche = new Pioche(List.of(), new Random(1));
 
-        assertThrows(IllegalStateException.class, pioche::tirerCarte);
+        assertThrows(PiocheException.class, pioche::tirerCarte);
     }
 
     @Test
-    void melangerConserveLesMemesCartesEtSuitLeGenerateurAleatoire() {
+    void melangerConserveLesMemesCartesEtSuitLeGenerateurAleatoire() throws Exception {
         final List<Carte> cartes = troisCartes();
         final List<Carte> attendu = new ArrayList<>(cartes);
         Collections.shuffle(attendu, new Random(42));
@@ -71,7 +72,7 @@ class PiocheTest {
     }
 
     @Test
-    void laPiocheNEstPasAffecteeParLaListeFournieEnSuite() {
+    void laPiocheNEstPasAffecteeParLaListeFournieEnSuite() throws Exception {
         final List<Carte> cartes = troisCartes();
         final Pioche pioche = new Pioche(cartes, new Random(1));
 

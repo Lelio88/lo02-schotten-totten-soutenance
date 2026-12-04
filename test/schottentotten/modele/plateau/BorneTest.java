@@ -10,6 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import schottentotten.modele.exceptions.RevendicationInvalideException;
 import schottentotten.modele.cartes.Carte;
 import schottentotten.modele.cartes.CarteClan;
 import schottentotten.modele.cartes.Couleur;
@@ -36,7 +37,7 @@ class BorneTest {
     private Joueur bruno;
 
     @BeforeEach
-    void creerBorne() {
+    void creerBorne() throws Exception {
         borne = new Borne(4);
         alice = new JoueurDeTest("Alice");
         bruno = new JoueurDeTest("Bruno");
@@ -53,7 +54,7 @@ class BorneTest {
     }
 
     @Test
-    void uneBorneNeuveEstVideEtNonRevendiquee() {
+    void uneBorneNeuveEstVideEtNonRevendiquee() throws Exception {
         assertEquals(4, borne.getNumero());
         assertNull(borne.getRevendiqueePar());
         assertFalse(borne.estRevendiquee());
@@ -63,7 +64,7 @@ class BorneTest {
     }
 
     @Test
-    void ajouterCartePoseLaCarteDuCoteDuJoueurDansLOrdre() {
+    void ajouterCartePoseLaCarteDuCoteDuJoueurDansLOrdre() throws Exception {
         final Carte premiere = carte(5);
         final Carte seconde = carte(7);
 
@@ -78,7 +79,7 @@ class BorneTest {
     }
 
     @Test
-    void uneBorneEstPleineApresTroisCartesEtRefuseLaQuatrieme() {
+    void uneBorneEstPleineApresTroisCartesEtRefuseLaQuatrieme() throws Exception {
         remplir(alice);
 
         assertTrue(borne.estPleine(alice));
@@ -88,7 +89,7 @@ class BorneTest {
     }
 
     @Test
-    void lePremierJoueurAAvoirPoseTroisCartesEstMemorise() {
+    void lePremierJoueurAAvoirPoseTroisCartesEstMemorise() throws Exception {
         remplir(bruno);
         remplir(alice);
 
@@ -96,7 +97,7 @@ class BorneTest {
     }
 
     @Test
-    void revendiquerMemoriseLeJoueur() {
+    void revendiquerMemoriseLeJoueur() throws Exception {
         borne.revendiquer(alice);
 
         assertTrue(borne.estRevendiquee());
@@ -104,15 +105,15 @@ class BorneTest {
     }
 
     @Test
-    void uneBorneDejaRevendiqueeNeLEstPasDeNouveau() {
+    void uneBorneDejaRevendiqueeNeLEstPasDeNouveau() throws Exception {
         borne.revendiquer(alice);
 
-        assertThrows(IllegalStateException.class, () -> borne.revendiquer(bruno));
+        assertThrows(RevendicationInvalideException.class, () -> borne.revendiquer(bruno));
         assertSame(alice, borne.getRevendiqueePar());
     }
 
     @Test
-    void onNePoseAucuneCarteSurUneBorneRevendiquee() {
+    void onNePoseAucuneCarteSurUneBorneRevendiquee() throws Exception {
         borne.revendiquer(alice);
 
         assertFalse(borne.ajouterCarte(carte(6), bruno));
@@ -120,7 +121,7 @@ class BorneTest {
     }
 
     @Test
-    void laListeDesCartesEstEnLectureSeule() {
+    void laListeDesCartesEstEnLectureSeule() throws Exception {
         borne.ajouterCarte(carte(2), alice);
 
         final List<Carte> cartes = borne.getCartesJoueur(alice);
@@ -129,7 +130,7 @@ class BorneTest {
     }
 
     @Test
-    void lesArgumentsNulsSontRefuses() {
+    void lesArgumentsNulsSontRefuses() throws Exception {
         assertThrows(NullPointerException.class, () -> borne.ajouterCarte(null, alice));
         assertThrows(NullPointerException.class, () -> borne.ajouterCarte(carte(1), null));
         assertThrows(NullPointerException.class, () -> borne.revendiquer(null));
@@ -138,7 +139,7 @@ class BorneTest {
     }
 
     @Test
-    void unNumeroDeBorneNonPositifEstRefuse() {
+    void unNumeroDeBorneNonPositifEstRefuse() throws Exception {
         assertThrows(IllegalArgumentException.class, () -> new Borne(0));
     }
 }

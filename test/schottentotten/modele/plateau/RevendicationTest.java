@@ -32,7 +32,7 @@ class RevendicationTest {
     private Joueur bruno;
 
     @BeforeEach
-    void creerBorne() {
+    void creerBorne() throws Exception {
         borne = new Borne(1);
         alice = new JoueurDeTest("Alice");
         bruno = new JoueurDeTest("Bruno");
@@ -63,7 +63,7 @@ class RevendicationTest {
     }
 
     @Test
-    void deuxCotesCompletsLeGagnantPeutRevendiquer() {
+    void deuxCotesCompletsLeGagnantPeutRevendiquer() throws Exception {
         poser(alice, Couleur.ROUGE, 3, 4, 5);
         poser(bruno, Couleur.BLEU, 1, 5, 9);
 
@@ -71,7 +71,7 @@ class RevendicationTest {
     }
 
     @Test
-    void deuxCotesCompletsLePerdantNePeutPasRevendiquer() {
+    void deuxCotesCompletsLePerdantNePeutPasRevendiquer() throws Exception {
         poser(alice, Couleur.ROUGE, 3, 4, 5);
         poser(bruno, Couleur.BLEU, 1, 5, 9);
 
@@ -79,14 +79,14 @@ class RevendicationTest {
     }
 
     @Test
-    void sansCoteCompletOnNeRevendiquePas() {
+    void sansCoteCompletOnNeRevendiquePas() throws Exception {
         poser(alice, Couleur.ROUGE, 7, 8);
 
         assertFalse(Revendication.estPossible(borne, alice, bruno, cartesRestantes()));
     }
 
     @Test
-    void uneBorneDejaRevendiqueeNeLEstPasDeNouveau() {
+    void uneBorneDejaRevendiqueeNeLEstPasDeNouveau() throws Exception {
         poser(alice, Couleur.ROUGE, 7, 8, 9);
         borne.revendiquer(bruno);
 
@@ -94,21 +94,21 @@ class RevendicationTest {
     }
 
     @Test
-    void uneSuiteCouleurAuPlusHautNePeutPasEtreBattueMemeSansCartesAdverses() {
+    void uneSuiteCouleurAuPlusHautNePeutPasEtreBattueMemeSansCartesAdverses() throws Exception {
         poser(alice, Couleur.ROUGE, 7, 8, 9);
 
         assertTrue(Revendication.estPossible(borne, alice, bruno, cartesRestantes()));
     }
 
     @Test
-    void uneFormationFaiblePeutEncoreEtreBattueDoncOnNeRevendiquePas() {
+    void uneFormationFaiblePeutEncoreEtreBattueDoncOnNeRevendiquePas() throws Exception {
         poser(alice, Couleur.ROUGE, 1, 2, 4);
 
         assertFalse(Revendication.estPossible(borne, alice, bruno, cartesRestantes()));
     }
 
     @Test
-    void laPreuveNeSAppuieQueSurLesCartesRestantes() {
+    void laPreuveNeSAppuieQueSurLesCartesRestantes() throws Exception {
         borne.ajouterCarte(new CarteClan("test", Couleur.ROUGE, 3), alice);
         borne.ajouterCarte(new CarteClan("test", Couleur.BLEU, 4), alice);
         borne.ajouterCarte(new CarteClan("test", Couleur.VERT, 5), alice);
@@ -123,7 +123,7 @@ class RevendicationTest {
     }
 
     @Test
-    void uneEgaliteParfaiteProfiteAuJoueurQuiACompleteEnPremier() {
+    void uneEgaliteParfaiteProfiteAuJoueurQuiACompleteEnPremier() throws Exception {
         poser(alice, Couleur.ROUGE, 7, 8, 9);
         poser(bruno, Couleur.BLEU, 7, 8, 9);
 

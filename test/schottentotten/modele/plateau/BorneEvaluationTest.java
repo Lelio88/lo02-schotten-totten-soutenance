@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 import schottentotten.modele.cartes.Carte;
 import schottentotten.modele.cartes.CarteClan;
 import schottentotten.modele.cartes.Couleur;
+import schottentotten.modele.exceptions.RevendicationInvalideException;
 import schottentotten.modele.joueurs.Joueur;
 import schottentotten.modele.partie.Partie;
 
@@ -31,7 +32,7 @@ class BorneEvaluationTest {
     private Joueur bruno;
 
     @BeforeEach
-    void creerBorne() {
+    void creerBorne() throws Exception {
         borne = new Borne(1);
         alice = new JoueurDeTest("Alice");
         bruno = new JoueurDeTest("Bruno");
@@ -44,7 +45,7 @@ class BorneEvaluationTest {
     }
 
     @Test
-    void laCombinaisonLaPlusForteGagne() {
+    void laCombinaisonLaPlusForteGagne() throws Exception {
         poser(alice, Couleur.ROUGE, 3, 4, 5);
         borne.ajouterCarte(new CarteClan("test", Couleur.BLEU, 9), bruno);
         borne.ajouterCarte(new CarteClan("test", Couleur.VERT, 1), bruno);
@@ -54,7 +55,7 @@ class BorneEvaluationTest {
     }
 
     @Test
-    void aCombinaisonEgaleLaSommeLaPlusGrandeGagne() {
+    void aCombinaisonEgaleLaSommeLaPlusGrandeGagne() throws Exception {
         poser(alice, Couleur.ROUGE, 1, 3, 5);
         poser(bruno, Couleur.BLEU, 2, 4, 9);
 
@@ -62,7 +63,7 @@ class BorneEvaluationTest {
     }
 
     @Test
-    void aSommeEgaleLePremierJoueurAAvoirCompleteSonCoteGagne() {
+    void aSommeEgaleLePremierJoueurAAvoirCompleteSonCoteGagne() throws Exception {
         poser(bruno, Couleur.BLEU, 2, 4, 9);
         poser(alice, Couleur.ROUGE, 1, 5, 9);
 
@@ -70,7 +71,7 @@ class BorneEvaluationTest {
     }
 
     @Test
-    void lOrdreDePoseNImporteQueLorsDUneEgaliteParfaite() {
+    void lOrdreDePoseNImporteQueLorsDUneEgaliteParfaite() throws Exception {
         poser(alice, Couleur.ROUGE, 1, 5, 9);
         poser(bruno, Couleur.BLEU, 2, 4, 9);
 
@@ -78,23 +79,23 @@ class BorneEvaluationTest {
     }
 
     @Test
-    void evaluerExigeDeuxCotesComplets() {
+    void evaluerExigeDeuxCotesComplets() throws Exception {
         poser(alice, Couleur.ROUGE, 1, 2, 3);
         poser(bruno, Couleur.BLEU, 4, 5);
 
-        assertThrows(IllegalStateException.class, borne::evaluerGagnant);
+        assertThrows(RevendicationInvalideException.class, borne::evaluerGagnant);
     }
 
     @Test
-    void evaluerUneBorneVideEstRefuse() {
-        assertThrows(IllegalStateException.class, borne::evaluerGagnant);
+    void evaluerUneBorneVideEstRefuse() throws Exception {
+        assertThrows(RevendicationInvalideException.class, borne::evaluerGagnant);
     }
 
     @Test
-    void uneCarteNonClanEstPourLInstantRefusee() {
+    void uneCarteNonClanEstPourLInstantRefusee() throws Exception {
         final Carte inconnue = new Carte("Carte tactique") {
             @Override
-            public boolean estJouableSurBorne(final Borne b) {
+            public boolean estJouableSurBorne(final Borne b, final Joueur j) {
                 return false;
             }
         };
