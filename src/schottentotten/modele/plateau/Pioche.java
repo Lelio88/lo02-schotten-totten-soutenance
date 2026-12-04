@@ -68,6 +68,15 @@ public class Pioche {
 }
 
     /**
+     * Remet une carte sous la pioche : ce sera la dernière à être tirée.
+     *
+     * @param carte carte à remettre
+     */
+    public void remettreSous(final Carte carte) {
+        cartes.addLast(Objects.requireNonNull(carte, "carte"));
+    }
+
+    /**
      * Indique si la pioche est épuisée.
      *
      * @return {@code true} s'il ne reste aucune carte

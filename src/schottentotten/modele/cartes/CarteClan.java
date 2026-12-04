@@ -1,7 +1,7 @@
 package schottentotten.modele.cartes;
 import schottentotten.modele.plateau.Borne;
 import schottentotten.modele.joueurs.Joueur;
-public class CarteClan extends Carte{
+public class CarteClan extends Carte implements CarteCombattante {
 
     private final Couleur couleur;
     private final int force;
@@ -12,10 +12,12 @@ public class CarteClan extends Carte{
         this.force = f;
     }
 
+    @Override
     public Couleur getCouleur(){
         return this.couleur;
     }
 
+    @Override
     public int getForce(){
         return this.force;
     }

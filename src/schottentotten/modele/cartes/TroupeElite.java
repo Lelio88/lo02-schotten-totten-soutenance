@@ -8,7 +8,7 @@ import schottentotten.modele.plateau.Borne;
 /**
  * Représente une carte Tactique de type Troupe d'Élite (Joker, Espion ou Porte-Bouclier).
  */
-public class TroupeElite extends CarteTactique {
+public class TroupeElite extends CarteTactique implements CarteCombattante {
 
     public static final int FORCE_ESPION = 7;
     public static final int FORCE_MAX_PORTE_BOUCLIER = 3;
@@ -31,6 +31,7 @@ public class TroupeElite extends CarteTactique {
         this.force = f;
     }
 
+    @Override
     public Couleur getCouleur() {
         return this.couleur;
     }
@@ -39,6 +40,7 @@ public class TroupeElite extends CarteTactique {
         this.couleur = couleur;
     }
 
+    @Override
     public int getForce() {
         return this.force;
     }
@@ -58,7 +60,7 @@ public class TroupeElite extends CarteTactique {
 
     @Override
     public boolean estJouableSurBorne(Borne b, Joueur j) {
-        if (b == null || j == null || b.estRevendiquee() || b.estPleine(j)) {
+        if (b == null || j == null || b.estRevendiquee() || b.estPleine(j) || !estConfiguree()) {
             return false;
         }
         // Règle officielle : un joueur ne peut avoir qu'un seul Joker de son côté de la frontière
@@ -72,6 +74,16 @@ public class TroupeElite extends CarteTactique {
             }
         }
         return true;
+    }
+
+    /**
+     * Indique si le joueur a choisi la couleur et la force de la troupe, ce qui est nécessaire
+     * pour la poser : sans cela elle ne peut pas entrer dans une formation.
+     *
+     * @return {@code true} si la couleur est choisie et la force est valide
+     */
+    public boolean estConfiguree() {
+        return couleur != null && force >= FORCE_MIN && force <= FORCE_MAX;
     }
 
     @Override

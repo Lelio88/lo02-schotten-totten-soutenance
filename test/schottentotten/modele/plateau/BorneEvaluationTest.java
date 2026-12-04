@@ -1,5 +1,6 @@
 package schottentotten.modele.plateau;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -92,17 +93,13 @@ class BorneEvaluationTest {
     }
 
     @Test
-    void uneCarteNonClanEstPourLInstantRefusee() throws Exception {
+    void uneCarteQuiNeCombatPasNEstPasPoseeSurUnCote() throws Exception {
         final Carte inconnue = new Carte("Carte tactique") {
             @Override
             public boolean estJouableSurBorne(final Borne b, final Joueur j) {
                 return false;
             }
         };
-        poser(alice, Couleur.ROUGE, 1, 2);
-        borne.ajouterCarte(inconnue, alice);
-        poser(bruno, Couleur.BLEU, 4, 5, 6);
-
-        assertThrows(UnsupportedOperationException.class, borne::evaluerGagnant);
+        assertFalse(borne.ajouterCarte(inconnue, alice));
     }
 }

@@ -7,7 +7,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import schottentotten.modele.cartes.Carte;
-import schottentotten.modele.cartes.CarteClan;
+import schottentotten.modele.cartes.CarteCombattante;
+import schottentotten.modele.cartes.ModeCombat;
 import schottentotten.modele.joueurs.Joueur;
 import schottentotten.modele.exceptions.RevendicationInvalideException;
 import schottentotten.modele.exceptions.SchottenTottenException;
@@ -15,7 +16,7 @@ import schottentotten.modele.exceptions.SchottenTottenException;
  * Borne de la frontière : deux côtés (un par joueur) qui reçoivent chacun jusqu'à
  * {@value #CARTES_PAR_COTE} cartes, et un éventuel propriétaire une fois revendiquée.
  *
- * <p>Invariants : un côté ne dépasse jamais sa capacité ; une borne revendiquée n'accepte plus
+ * <p>Invariants : un côté ne dépasse jamais sa capacité (trois cartes, quatre sous Combat de Boue) ; une borne revendiquée n'accepte plus
  * aucune carte et ne change plus de propriétaire ; {@link #getPremierJoueurComplet()} désigne le
  * premier joueur dont le côté a atteint sa capacité, ce qui sert à départager les égalités.</p>
  */
@@ -35,6 +36,9 @@ public class Borne {
 
     /** Premier joueur dont le côté a été complété, ou {@code null} si personne ne l'a été. */
     private Joueur premierJoueurComplet;
+
+    /** Mode de combat posé à côté de la borne, ou {@code null} s'il n'y en a pas. */
+    private ModeCombat modeCombat;
 
     /**
      * Crée une borne vide et non revendiquée.
@@ -63,13 +67,14 @@ public class Borne {
      *
      * @param carte carte à poser
      * @param joueur joueur dont le côté reçoit la carte
-     * @return {@code true} si la carte a été posée, {@code false} si la borne est revendiquée ou
-     *         si le côté du joueur est plein
+     * @return {@code true} si la carte a été posée, {@code false} si la borne est revendiquée, si
+     *         le côté du joueur est plein ou si la carte ne se pose pas d'un côté (elle n'est pas
+     *         combattante : mode de combat, ruse)
      */
     public boolean ajouterCarte(final Carte carte, final Joueur joueur) {
         Objects.requireNonNull(carte, "carte");
         Objects.requireNonNull(joueur, "joueur");
-        if (estRevendiquee() || estPleine(joueur)) {
+        if (estRevendiquee() || estPleine(joueur) || !(carte instanceof CarteCombattante)) {
             return false;
         }
         cartesParJoueur.computeIfAbsent(joueur, j -> new ArrayList<>()).add(carte);
@@ -80,13 +85,84 @@ public class Borne {
     }
 
     /**
+     * Retire une carte du côté d'un joueur (effet d'une ruse).
+     *
+     * <p>Si ce joueur avait complété son côté le premier, la priorité passe à l'autre côté s'il est
+     * complet, sinon elle est oubliée.</p>
+     *
+     * @param carte carte à retirer
+     * @param joueur joueur dont le côté perd la carte
+     * @return {@code true} si la carte a été retirée, {@code false} si la borne est revendiquée ou
+     *         si la carte n'est pas de ce côté
+     */
+    public boolean retirerCarte(final Carte carte, final Joueur joueur) {
+        Objects.requireNonNull(carte, "carte");
+        Objects.requireNonNull(joueur, "joueur");
+        final List<Carte> cartes = cartesParJoueur.get(joueur);
+        if (estRevendiquee() || cartes == null || !cartes.remove(carte)) {
+            return false;
+        }
+        if (premierJoueurComplet == joueur && !estPleine(joueur)) {
+            premierJoueurComplet = null;
+            for (final Joueur autre : cartesParJoueur.keySet()) {
+                if (estPleine(autre)) {
+                    premierJoueurComplet = autre;
+                }
+            }
+        }
+        return true;
+    }
+
+    /**
      * Indique si le côté d'un joueur a atteint sa capacité.
      *
      * @param joueur joueur concerné
-     * @return {@code true} si le joueur a posé {@value #CARTES_PAR_COTE} cartes
+     * @return {@code true} si le joueur a posé {@link #getCapacite()} cartes
      */
     public boolean estPleine(final Joueur joueur) {
-        return getCartesJoueur(joueur).size() >= CARTES_PAR_COTE;
+        return getCartesJoueur(joueur).size() >= getCapacite();
+    }
+
+    /**
+     * Donne le nombre de cartes que chaque côté reçoit.
+     *
+     * @return {@value #CARTES_PAR_COTE}, ou davantage sous un mode de combat qui l'augmente
+     */
+    public int getCapacite() {
+        return modeCombat == null ? CARTES_PAR_COTE : modeCombat.getCapacite();
+    }
+
+    /**
+     * Donne le mode de combat de la borne.
+     *
+     * @return le mode, ou {@code null} si la borne se joue normalement
+     */
+    public ModeCombat getModeCombat() {
+        return modeCombat;
+    }
+
+    /**
+     * Pose un mode de combat à côté de la borne.
+     *
+     * <p>Si la capacité augmente, personne n'a encore complété son côté : le premier joueur
+     * complet est alors oublié et sera de nouveau désigné au fil des poses.</p>
+     *
+     * @param mode mode à appliquer
+     * @throws IllegalStateException si la borne est revendiquée ou a déjà un mode de combat
+     */
+    public void setModeCombat(final ModeCombat mode) {
+        Objects.requireNonNull(mode, "mode");
+        if (estRevendiquee() || modeCombat != null) {
+            throw new IllegalStateException(
+                    "La borne " + numero + " ne peut pas recevoir de mode de combat");
+        }
+        modeCombat = mode;
+        premierJoueurComplet = null;
+        for (final Joueur joueur : cartesParJoueur.keySet()) {
+            if (estPleine(joueur) && premierJoueurComplet == null) {
+                premierJoueurComplet = joueur;
+            }
+        }
     }
 
     /**
@@ -114,59 +190,77 @@ public class Borne {
      * Désigne le joueur dont la formation l'emporte, sans modifier la borne.
      *
      * <p>Le départage suit les règles du jeu : combinaison la plus forte, puis somme des forces la
-     * plus grande, puis premier joueur à avoir complété son côté. Pour l'instant seules les cartes
-     * Clan sont évaluées.</p>
+     * plus grande, puis premier joueur à avoir complété son côté. Sous Colin-Maillard les
+     * combinaisons sont ignorées.</p>
      *
      * @return le joueur gagnant
-     * @throws IllegalStateException si les deux côtés ne sont pas complets
-     * @throws UnsupportedOperationException si un côté contient une carte autre qu'une carte Clan
+     * @throws RevendicationInvalideException si les deux côtés ne sont pas complets
+     * @throws IllegalStateException si une troupe d'élite posée n'a ni couleur ni force
      */
     public Joueur evaluerGagnant() throws RevendicationInvalideException {
-    final List<Joueur> joueurs = new ArrayList<>();
-    for (final Joueur joueur : cartesParJoueur.keySet()) {
-        if (estPleine(joueur)) {
-            joueurs.add(joueur);
+        final List<Joueur> joueurs = new ArrayList<>();
+        for (final Joueur joueur : cartesParJoueur.keySet()) {
+            if (estPleine(joueur)) {
+                joueurs.add(joueur);
+            }
         }
-    }
-    if (joueurs.size() != 2) {
-        throw new RevendicationInvalideException(
-                "Les deux côtés de la borne " + numero + " doivent être complets");
-    }
+        if (joueurs.size() != 2) {
+            throw new RevendicationInvalideException(
+                    "Les deux côtés de la borne " + numero + " doivent être complets");
+        }
         final Joueur premier = joueurs.get(0);
         final Joueur second = joueurs.get(1);
-        final List<CarteClan> cartesPremier = getCartesClanJoueur(premier);
-        final List<CarteClan> cartesSecond = getCartesClanJoueur(second);
-
-        final Combinaison combinaisonPremier = Combinaison.determiner(cartesPremier);
-        final Combinaison combinaisonSecond = Combinaison.determiner(cartesSecond);
-        if (combinaisonPremier != combinaisonSecond) {
-            return combinaisonPremier.estPlusForteQue(combinaisonSecond) ? premier : second;
+        final List<CarteCombattante> cartesPremier = getCartesCombattantes(premier);
+        final List<CarteCombattante> cartesSecond = getCartesCombattantes(second);
+        if (formationBat(cartesPremier, cartesSecond)) {
+            return premier;
         }
-        final int sommePremier = Combinaison.sommeDesForces(cartesPremier);
-        final int sommeSecond = Combinaison.sommeDesForces(cartesSecond);
-        if (sommePremier != sommeSecond) {
-            return sommePremier > sommeSecond ? premier : second;
+        if (formationBat(cartesSecond, cartesPremier)) {
+            return second;
         }
         return premierJoueurComplet;
     }
 
     /**
-     * Donne les cartes posées du côté d'un joueur, typées Clan.
+     * Indique si une formation bat strictement une autre sur cette borne.
+     *
+     * <p>La combinaison la plus forte l'emporte, puis la somme des forces ; sous Colin-Maillard la
+     * somme des forces décide seule.</p>
+     *
+     * @param attaquante formation testée
+     * @param defenseure formation à battre
+     * @return {@code true} si l'attaquante gagne sans égalité parfaite
+     */
+    public boolean formationBat(final List<? extends CarteCombattante> attaquante,
+            final List<? extends CarteCombattante> defenseure) {
+        if (modeCombat == null || !modeCombat.ignoreLesCombinaisons()) {
+            final Combinaison combinaisonAttaquante = Combinaison.determiner(attaquante);
+            final Combinaison combinaisonDefenseure = Combinaison.determiner(defenseure);
+            if (combinaisonAttaquante != combinaisonDefenseure) {
+                return combinaisonAttaquante.estPlusForteQue(combinaisonDefenseure);
+            }
+        }
+        return Combinaison.sommeDesForces(attaquante) > Combinaison.sommeDesForces(defenseure);
+    }
+
+    /**
+     * Donne les cartes du côté d'un joueur qui comptent dans sa formation.
      *
      * @param joueur joueur concerné
      * @return une copie des cartes, dans l'ordre de pose
-     * @throws UnsupportedOperationException si l'une d'elles n'est pas une carte Clan
+     * @throws IllegalStateException si une troupe d'élite n'a ni couleur ni force
      */
-    List<CarteClan> getCartesClanJoueur(final Joueur joueur) {
-        final List<CarteClan> cartesClan = new ArrayList<>();
+    List<CarteCombattante> getCartesCombattantes(final Joueur joueur) {
+        final List<CarteCombattante> cartes = new ArrayList<>();
         for (final Carte carte : getCartesJoueur(joueur)) {
-            if (!(carte instanceof CarteClan)) {
-                throw new UnsupportedOperationException(
-                        "Seules les cartes Clan sont évaluées pour l'instant : " + carte.getNom());
+            final CarteCombattante combattante = (CarteCombattante) carte;
+            if (combattante.getCouleur() == null) {
+                throw new IllegalStateException(
+                        "La carte " + carte.getNom() + " n'a pas de couleur choisie");
             }
-            cartesClan.add((CarteClan) carte);
+            cartes.add(combattante);
         }
-        return cartesClan;
+        return cartes;
     }
 
     /**
