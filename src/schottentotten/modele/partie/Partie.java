@@ -4,12 +4,14 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.List;
-import java.util.Set;
 import java.util.Objects;
+import java.util.Set;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.stream.Collectors;
 import schottentotten.modele.cartes.Carte;
 import schottentotten.modele.cartes.CarteClan;
 import schottentotten.modele.cartes.Couleur;
+import schottentotten.modele.exceptions.CoupInvalideException;
 import schottentotten.modele.joueurs.Joueur;
 import schottentotten.modele.plateau.Borne;
 import schottentotten.modele.plateau.Defausse;
@@ -29,6 +31,10 @@ import schottentotten.modele.plateau.Revendication;
  *
  * <p>Invariants : une fois initialisée, la partie compte {@value #NOMBRE_BORNES} bornes et deux
  * joueurs distincts ; ce package ne connaît aucune vue.</p>
+ *
+ * <p>Patron Observer : les vues s'abonnent par {@link #ajouterObservateur(ObservateurPartie)} et
+ * reçoivent un {@link EvenementPartie} après chaque changement. Les abonnés survivent à une
+ * nouvelle partie : une vue reste branchée d'une partie à l'autre.</p>
  */
 public final class Partie {
 
@@ -70,6 +76,9 @@ public final class Partie {
 
     /** Joueur dont c'est le tour, absent tant que la partie n'est pas initialisée. */
     private Joueur joueurActuel;
+
+    /** Vues abonnées ; liste à copie à l'écriture, car un abonné peut se retirer en réagissant. */
+    private final List<ObservateurPartie> observateurs = new CopyOnWriteArrayList<>();
 
     /** Constructeur privé : seule {@link #getInstance()} crée la partie. */
     private Partie() {
@@ -121,6 +130,7 @@ public final class Partie {
             }
         }
         joueurActuel = premier;
+        notifier(EvenementPartie.PARTIE_INITIALISEE);
     }
 
     /**
@@ -133,8 +143,11 @@ public final class Partie {
             throw new IllegalStateException("La partie n'est pas initialisée");
         }
         joueurActuel.jouerTour(this);
-        if (!verifierFinPartie()) {
+        if (verifierFinPartie()) {
+            notifier(EvenementPartie.PARTIE_TERMINEE);
+        } else {
             changerJoueur();
+            notifier(EvenementPartie.TOUR_TERMINE);
         }
     }
 
@@ -177,7 +190,57 @@ public final class Partie {
             return false;
         }
         borne.revendiquer(joueur);
+        notifier(EvenementPartie.BORNE_REVENDIQUEE);
         return true;
+    }
+
+    /**
+     * Pose une carte de la main d'un joueur sur une borne, puis prévient les vues.
+     *
+     * @param joueur joueur qui pose la carte
+     * @param carte carte à poser, qui doit être dans sa main
+     * @param borne borne visée
+     * @throws CoupInvalideException si le coup est refusé (carte absente de la main, non jouable
+     *         ici, côté plein ou borne revendiquée) ; la partie reste inchangée
+     * @throws IllegalStateException si la partie n'est pas initialisée
+     */
+    public void poserCarte(final Joueur joueur, final Carte carte, final Borne borne)
+            throws CoupInvalideException {
+        if (joueurActuel == null) {
+            throw new IllegalStateException("La partie n'est pas initialisée");
+        }
+        joueur.jouerCarte(carte, borne);
+        notifier(EvenementPartie.CARTE_POSEE);
+    }
+
+    /**
+     * Abonne une vue aux changements de la partie.
+     *
+     * @param observateur vue à prévenir
+     * @throws NullPointerException si l'observateur est absent
+     */
+    public void ajouterObservateur(final ObservateurPartie observateur) {
+        observateurs.add(Objects.requireNonNull(observateur, "observateur"));
+    }
+
+    /**
+     * Désabonne une vue ; sans effet si elle n'était pas abonnée.
+     *
+     * @param observateur vue à ne plus prévenir
+     */
+    public void retirerObservateur(final ObservateurPartie observateur) {
+        observateurs.remove(observateur);
+    }
+
+    /**
+     * Prévient les vues abonnées d'un changement.
+     *
+     * @param evenement nature du changement
+     */
+    private void notifier(final EvenementPartie evenement) {
+        for (final ObservateurPartie observateur : observateurs) {
+            observateur.miseAJour(this, evenement);
+        }
     }
 
     /**
