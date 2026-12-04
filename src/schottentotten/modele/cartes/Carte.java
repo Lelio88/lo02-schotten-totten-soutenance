@@ -1,0 +1,17 @@
+package schottentotten.modele.cartes;
+import schottentotten.modele.plateau.Borne;
+import schottentotten.modele.joueurs.Joueur;
+public abstract class Carte {
+    private String nom;
+
+    protected Carte(String nom){
+        this.nom = nom;
+    }
+
+    public String getNom(){
+        return this.nom;
+    }
+
+    public abstract boolean estJouableSurBorne(Borne b, Joueur j);
+
+}
