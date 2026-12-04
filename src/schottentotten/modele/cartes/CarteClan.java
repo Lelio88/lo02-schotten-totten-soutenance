@@ -1,8 +1,10 @@
 package schottentotten.modele.cartes;
-//import schottentotten.modele.plateau.Borne;
+import schottentotten.modele.plateau.Borne;
+import schottentotten.modele.joueurs.Joueur;
 public class CarteClan extends Carte{
-    private Couleur couleur;
-    private int force;
+
+    private final Couleur couleur;
+    private final int force;
 
     public CarteClan(String nom, Couleur c, int f){
         super(nom);
@@ -19,8 +21,8 @@ public class CarteClan extends Carte{
     }
 
     @Override
-    public boolean estJouableSurBorne(Borne b){
-        //A faire après Borne
+    public boolean estJouableSurBorne(Borne b, Joueur j) {
+        return b != null && j != null && !b.estRevendiquee() && !b.estPleine(j);
     }
 
 }

@@ -11,6 +11,8 @@ import schottentotten.modele.joueurs.Joueur;
 import schottentotten.modele.plateau.Borne;
 import schottentotten.modele.plateau.Defausse;
 import schottentotten.modele.plateau.Pioche;
+import schottentotten.modele.exceptions.PiocheException;
+import schottentotten.modele.exceptions.SchottenTottenException;
 
 /**
  * Partie de Schotten Totten : plateau, pioche, défausse, joueurs et déroulement des tours.
@@ -87,7 +89,7 @@ public final class Partie {
      * @throws NullPointerException si un joueur est absent
      * @throws IllegalArgumentException si les joueurs sont identiques ou ont déjà des cartes en main
      */
-    public void initialiserPartie(final Joueur premier, final Joueur second) {
+    public void initialiserPartie(final Joueur premier, final Joueur second) throws PiocheException{
         Objects.requireNonNull(premier, "premier");
         Objects.requireNonNull(second, "second");
         if (premier == second) {
@@ -117,7 +119,7 @@ public final class Partie {
      *
      * @throws IllegalStateException si la partie n'est pas initialisée
      */
-    public void jouerTour() {
+    public void jouerTour() throws SchottenTottenException{
         if (joueurActuel == null) {
             throw new IllegalStateException("La partie n'est pas initialisée");
         }

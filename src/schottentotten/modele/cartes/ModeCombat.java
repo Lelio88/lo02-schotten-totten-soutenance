@@ -1,6 +1,9 @@
 package schottentotten.modele.cartes;
-//import schottentotten.modele.plateau.Borne;
-//import schottentotten.modele.partie.Partie;
+
+import schottentotten.modele.joueurs.Joueur;
+import schottentotten.modele.partie.Partie;
+import schottentotten.modele.plateau.Borne;
+
 public class ModeCombat extends CarteTactique{
     
     
@@ -9,11 +12,11 @@ public class ModeCombat extends CarteTactique{
         super(nom);
     }
 
-
     @Override
-    public boolean estJouableSurBorne(Borne b){
+    public boolean estJouableSurBorne(Borne b, Joueur j){
         //A faire
     }
+
 
     @Override
     public void appliquerEffet(Borne b, Partie p){

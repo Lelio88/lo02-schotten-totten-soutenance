@@ -1,5 +1,6 @@
 package schottentotten.modele.cartes;
-//import schottentotten.modele.plateau.Borne;
+import schottentotten.modele.plateau.Borne;
+import schottentotten.modele.joueurs.Joueur;
 public abstract class Carte {
     private String nom;
 
@@ -11,6 +12,6 @@ public abstract class Carte {
         return this.nom;
     }
 
-    public abstract boolean estJouableSurBorne(Borne b);
+    public abstract boolean estJouableSurBorne(Borne b, Joueur j);
 
 }

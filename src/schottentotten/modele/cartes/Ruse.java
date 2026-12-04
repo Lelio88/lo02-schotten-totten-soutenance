@@ -1,6 +1,7 @@
 package schottentotten.modele.cartes;
-//import schottentotten.modele.plateau.Borne;
-//import schottentotten.modele.partie.Partie;
+import schottentotten.modele.plateau.Borne;
+import schottentotten.modele.partie.Partie;
+import schottentotten.modele.joueurs.Joueur;
 public class Ruse extends CarteTactique{
     
     
@@ -11,7 +12,7 @@ public class Ruse extends CarteTactique{
 
 
     @Override
-    public boolean estJouableSurBorne(Borne b){
+    public boolean estJouableSurBorne(Borne b, Joueur j){
         //A faire
     }
 

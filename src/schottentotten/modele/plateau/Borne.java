@@ -9,7 +9,8 @@ import java.util.Objects;
 import schottentotten.modele.cartes.Carte;
 import schottentotten.modele.cartes.CarteClan;
 import schottentotten.modele.joueurs.Joueur;
-
+import schottentotten.modele.exceptions.RevendicationInvalideException;
+import schottentotten.modele.exceptions.SchottenTottenException;
 /**
  * Borne de la frontière : deux côtés (un par joueur) qui reçoivent chacun jusqu'à
  * {@value #CARTES_PAR_COTE} cartes, et un éventuel propriétaire une fois revendiquée.
@@ -120,17 +121,17 @@ public class Borne {
      * @throws IllegalStateException si les deux côtés ne sont pas complets
      * @throws UnsupportedOperationException si un côté contient une carte autre qu'une carte Clan
      */
-    public Joueur evaluerGagnant() {
-        final List<Joueur> joueurs = new ArrayList<>();
-        for (final Joueur joueur : cartesParJoueur.keySet()) {
-            if (estPleine(joueur)) {
-                joueurs.add(joueur);
-            }
+    public Joueur evaluerGagnant() throws RevendicationInvalideException {
+    final List<Joueur> joueurs = new ArrayList<>();
+    for (final Joueur joueur : cartesParJoueur.keySet()) {
+        if (estPleine(joueur)) {
+            joueurs.add(joueur);
         }
-        if (joueurs.size() != 2) {
-            throw new IllegalStateException(
-                    "Les deux côtés de la borne " + numero + " doivent être complets");
-        }
+    }
+    if (joueurs.size() != 2) {
+        throw new RevendicationInvalideException(
+                "Les deux côtés de la borne " + numero + " doivent être complets");
+    }
         final Joueur premier = joueurs.get(0);
         final Joueur second = joueurs.get(1);
         final List<CarteClan> cartesPremier = enCartesClan(getCartesJoueur(premier));
@@ -174,13 +175,13 @@ public class Borne {
      * @param joueur joueur qui revendique la borne
      * @throws IllegalStateException si la borne est déjà revendiquée
      */
-    public void revendiquer(final Joueur joueur) {
-        Objects.requireNonNull(joueur, "joueur");
-        if (estRevendiquee()) {
-            throw new IllegalStateException("La borne " + numero + " est déjà revendiquée");
-        }
-        revendiqueePar = joueur;
+    public void revendiquer(final Joueur joueur) throws RevendicationInvalideException {
+    Objects.requireNonNull(joueur, "joueur");
+    if (estRevendiquee()) {
+        throw new RevendicationInvalideException("La borne " + numero + " est déjà revendiquée");
     }
+    revendiqueePar = joueur;
+}
 
     /**
      * Donne le propriétaire de la borne.

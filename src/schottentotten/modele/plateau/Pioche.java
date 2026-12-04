@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Random;
 import schottentotten.modele.cartes.Carte;
+import schottentotten.modele.exceptions.PiocheException;
 
 /**
  * Pile de cartes face cachée dans laquelle les joueurs piochent.
@@ -59,12 +60,12 @@ public class Pioche {
      * @return la carte tirée
      * @throws IllegalStateException si la pioche est vide
      */
-    public Carte tirerCarte() {
-        if (cartes.isEmpty()) {
-            throw new IllegalStateException("La pioche est vide");
-        }
-        return cartes.removeFirst();
+    public Carte tirerCarte() throws PiocheException {
+    if (cartes.isEmpty()) {
+        throw new PiocheException("La pioche est vide");
     }
+    return cartes.removeFirst();
+}
 
     /**
      * Indique si la pioche est épuisée.
