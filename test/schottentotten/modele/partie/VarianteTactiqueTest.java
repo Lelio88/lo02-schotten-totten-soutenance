@@ -11,6 +11,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import schottentotten.modele.cartes.Carte;
 import schottentotten.modele.cartes.CarteClan;
+import schottentotten.modele.cartes.CarteEchange;
 import schottentotten.modele.cartes.Couleur;
 import schottentotten.modele.cartes.ModeCombat;
 import schottentotten.modele.cartes.Ruse;
@@ -53,6 +54,24 @@ class VarianteTactiqueTest {
     private <T extends Carte> T enMain(final Joueur joueur, final T carte) {
         joueur.getMain().add(carte);
         return carte;
+    }
+
+    @Test
+    void uneCarteEchangePermuteUneCarteDesDeuxMains() throws Exception {
+        alice.getMain().clear();
+        bruno.getMain().clear();
+        final CarteEchange echange = enMain(alice, new CarteEchange());
+        final CarteClan carteAlice = enMain(alice, new CarteClan("Alice", Couleur.ROUGE, 7));
+        final CarteClan carteBruno = enMain(bruno, new CarteClan("Bruno", Couleur.BLEU, 4));
+
+        partie.poserCarte(alice, echange, borne(0));
+
+        assertFalse(alice.getMain().contains(echange));
+        assertFalse(alice.getMain().contains(carteAlice));
+        assertTrue(alice.getMain().contains(carteBruno));
+        assertFalse(bruno.getMain().contains(carteBruno));
+        assertTrue(bruno.getMain().contains(carteAlice));
+        assertTrue(partie.getDefausse().getCartes().contains(echange));
     }
 
     @Test

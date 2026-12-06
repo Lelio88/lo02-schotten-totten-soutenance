@@ -12,6 +12,8 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.stream.Collectors;
 import schottentotten.modele.cartes.Carte;
 import schottentotten.modele.cartes.CarteClan;
+import schottentotten.modele.cartes.CartePillage;
+import schottentotten.modele.cartes.CarteEchange;
 import schottentotten.modele.cartes.CarteTactique;
 import schottentotten.modele.cartes.ModeCombat;
 import schottentotten.modele.cartes.Ruse;
@@ -26,21 +28,34 @@ import schottentotten.modele.exceptions.PiocheException;
 import schottentotten.modele.exceptions.RevendicationInvalideException;
 import schottentotten.modele.exceptions.SchottenTottenException;
 import schottentotten.modele.plateau.Revendication;
+import schottentotten.modele.cartes.CarteExtension;
 
 /**
- * Partie de Schotten Totten : plateau, pioche, défausse, joueurs et déroulement des tours.
+ * Partie de Schotten Totten : plateau, pioche, défausse, joueurs et déroulement
+ * des tours.
  *
- * <p>Patron Singleton : il n'existe qu'une partie à la fois, obtenue par {@link #getInstance()}.
+ * <p>
+ * Patron Singleton : il n'existe qu'une partie à la fois, obtenue par
+ * {@link #getInstance()}.
  * Choix non évident : une nouvelle partie réinitialise l'instance existante
- * ({@link #initialiserPartie(Joueur, Joueur)}) au lieu d'en créer une autre, ce qui garde la
- * partie accessible de partout sans la transmettre.</p>
+ * ({@link #initialiserPartie(Joueur, Joueur)}) au lieu d'en créer une autre, ce
+ * qui garde la
+ * partie accessible de partout sans la transmettre.
+ * </p>
  *
- * <p>Invariants : une fois initialisée, la partie compte {@value #NOMBRE_BORNES} bornes et deux
- * joueurs distincts ; ce package ne connaît aucune vue.</p>
+ * <p>
+ * Invariants : une fois initialisée, la partie compte {@value #NOMBRE_BORNES}
+ * bornes et deux
+ * joueurs distincts ; ce package ne connaît aucune vue.
+ * </p>
  *
- * <p>Patron Observer : les vues s'abonnent par {@link #ajouterObservateur(ObservateurPartie)} et
- * reçoivent un {@link EvenementPartie} après chaque changement. Les abonnés survivent à une
- * nouvelle partie : une vue reste branchée d'une partie à l'autre.</p>
+ * <p>
+ * Patron Observer : les vues s'abonnent par
+ * {@link #ajouterObservateur(ObservateurPartie)} et
+ * reçoivent un {@link EvenementPartie} après chaque changement. Les abonnés
+ * survivent à une
+ * nouvelle partie : une vue reste branchée d'une partie à l'autre.
+ * </p>
  */
 public final class Partie {
 
@@ -80,7 +95,10 @@ public final class Partie {
     /** Pioche des cartes Tactique, vide si la variante tactique n'est pas jouée. */
     private Pioche piocheTactique;
 
-    /** Nombre de cartes Tactique jouées par chaque joueur depuis le début de la partie. */
+    /**
+     * Nombre de cartes Tactique jouées par chaque joueur depuis le début de la
+     * partie.
+     */
     private final Map<Joueur, Integer> tactiquesJouees = new HashMap<>();
 
     /** Défausse de la partie, absente tant qu'elle n'est pas initialisée. */
@@ -89,10 +107,15 @@ public final class Partie {
     /** Les deux joueurs, dans l'ordre de jeu. */
     private List<Joueur> joueurs = new ArrayList<>();
 
-    /** Joueur dont c'est le tour, absent tant que la partie n'est pas initialisée. */
+    /**
+     * Joueur dont c'est le tour, absent tant que la partie n'est pas initialisée.
+     */
     private Joueur joueurActuel;
 
-    /** Vues abonnées ; liste à copie à l'écriture, car un abonné peut se retirer en réagissant. */
+    /**
+     * Vues abonnées ; liste à copie à l'écriture, car un abonné peut se retirer en
+     * réagissant.
+     */
     private final List<ObservateurPartie> observateurs = new CopyOnWriteArrayList<>();
 
     /** Constructeur privé : seule {@link #getInstance()} crée la partie. */
@@ -113,13 +136,15 @@ public final class Partie {
     }
 
     /**
-     * Prépare une nouvelle partie : bornes vides, pioche mélangée des cartes Clan, défausse vide,
+     * Prépare une nouvelle partie : bornes vides, pioche mélangée des cartes Clan,
+     * défausse vide,
      * {@value #CARTES_EN_MAIN} cartes par joueur. Le premier joueur commence.
      *
      * @param premier joueur qui commence
-     * @param second autre joueur
-     * @throws NullPointerException si un joueur est absent
-     * @throws IllegalArgumentException si les joueurs sont identiques ou ont déjà des cartes en main
+     * @param second  autre joueur
+     * @throws NullPointerException     si un joueur est absent
+     * @throws IllegalArgumentException si les joueurs sont identiques ou ont déjà
+     *                                  des cartes en main
      */
     public void initialiserPartie(final Joueur premier, final Joueur second) throws PiocheException {
         initialiserPartie(premier, second, false);
@@ -128,15 +153,21 @@ public final class Partie {
     /**
      * Prépare une nouvelle partie, avec ou sans la variante tactique.
      *
-     * <p>Avec la variante, les dix cartes Tactique forment une seconde pioche et chaque joueur
-     * reçoit {@value #CARTES_EN_MAIN_TACTIQUE} cartes Clan au lieu de {@value #CARTES_EN_MAIN}.</p>
+     * <p>
+     * Avec la variante, les dix cartes Tactique forment une seconde pioche et
+     * chaque joueur
+     * reçoit {@value #CARTES_EN_MAIN_TACTIQUE} cartes Clan au lieu de
+     * {@value #CARTES_EN_MAIN}.
+     * </p>
      *
-     * @param premier joueur qui commence
-     * @param second autre joueur
+     * @param premier          joueur qui commence
+     * @param second           autre joueur
      * @param varianteTactique {@code true} pour jouer avec les cartes Tactique
-     * @throws PiocheException si la pioche ne suffit pas à distribuer les mains
-     * @throws NullPointerException si un joueur est absent
-     * @throws IllegalArgumentException si les joueurs sont identiques ou ont déjà des cartes en main
+     * @throws PiocheException          si la pioche ne suffit pas à distribuer les
+     *                                  mains
+     * @throws NullPointerException     si un joueur est absent
+     * @throws IllegalArgumentException si les joueurs sont identiques ou ont déjà
+     *                                  des cartes en main
      */
     public void initialiserPartie(final Joueur premier, final Joueur second,
             final boolean varianteTactique) throws PiocheException {
@@ -170,12 +201,30 @@ public final class Partie {
         notifier(EvenementPartie.PARTIE_INITIALISEE);
     }
 
+    public void initialiserPartie(final Joueur premier, final Joueur second,
+            final boolean varianteTactique, final boolean avecExtensions) throws PiocheException {
+        initialiserPartie(premier, second, varianteTactique);
+        if (avecExtensions) {
+            List<Carte> cartes = new ArrayList<>();
+            while (!pioche.estVide()) {
+                cartes.add(pioche.tirerCarte());
+            }
+            cartes.add(new CartePillage());
+            cartes.add(new CartePillage());
+            cartes.add(new CarteEchange());
+            cartes.add(new CarteEchange());
+            pioche = new Pioche(cartes);
+            pioche.melanger();
+        }
+    }
+
     /**
-     * Fait jouer le joueur actuel, puis donne la main à l'autre joueur si la partie continue.
+     * Fait jouer le joueur actuel, puis donne la main à l'autre joueur si la partie
+     * continue.
      *
      * @throws IllegalStateException si la partie n'est pas initialisée
      */
-    public void jouerTour() throws SchottenTottenException{
+    public void jouerTour() throws SchottenTottenException {
         if (joueurActuel == null) {
             throw new IllegalStateException("La partie n'est pas initialisée");
         }
@@ -196,7 +245,8 @@ public final class Partie {
     /**
      * Indique si la partie est terminée.
      *
-     * @return {@code true} si un joueur possède {@value #BORNES_POUR_GAGNER} bornes ou
+     * @return {@code true} si un joueur possède {@value #BORNES_POUR_GAGNER} bornes
+     *         ou
      *         {@value #BORNES_ADJACENTES_POUR_GAGNER} bornes adjacentes
      */
     public boolean verifierFinPartie() {
@@ -206,13 +256,16 @@ public final class Partie {
     /**
      * Revendique une borne pour un joueur si les règles le permettent.
      *
-     * @param borne borne visée
+     * @param borne  borne visée
      * @param joueur joueur qui revendique
-     * @return {@code true} si la borne lui est attribuée, {@code false} si la revendication est
+     * @return {@code true} si la borne lui est attribuée, {@code false} si la
+     *         revendication est
      *         refusée (la borne reste inchangée)
-     * @throws RevendicationInvalideException si la borne ne peut être évaluée ou attribuée
-     * @throws IllegalArgumentException si le joueur ne participe pas à la partie
-     * @throws IllegalStateException si la partie n'est pas initialisée
+     * @throws RevendicationInvalideException si la borne ne peut être évaluée ou
+     *                                        attribuée
+     * @throws IllegalArgumentException       si le joueur ne participe pas à la
+     *                                        partie
+     * @throws IllegalStateException          si la partie n'est pas initialisée
      */
     public boolean revendiquerBorne(final Borne borne, final Joueur joueur)
             throws RevendicationInvalideException {
@@ -235,10 +288,12 @@ public final class Partie {
      * Pose une carte de la main d'un joueur sur une borne, puis prévient les vues.
      *
      * @param joueur joueur qui pose la carte
-     * @param carte carte à poser, qui doit être dans sa main
-     * @param borne borne visée
-     * @throws CoupInvalideException si le coup est refusé (carte absente de la main, non jouable
-     *         ici, côté plein ou borne revendiquée) ; la partie reste inchangée
+     * @param carte  carte à poser, qui doit être dans sa main
+     * @param borne  borne visée
+     * @throws CoupInvalideException si le coup est refusé (carte absente de la
+     *                               main, non jouable
+     *                               ici, côté plein ou borne revendiquée) ; la
+     *                               partie reste inchangée
      * @throws IllegalStateException si la partie n'est pas initialisée
      */
     public void poserCarte(final Joueur joueur, final Carte carte, final Borne borne)
@@ -246,7 +301,9 @@ public final class Partie {
         if (joueurActuel == null) {
             throw new IllegalStateException("La partie n'est pas initialisée");
         }
-        if (carte instanceof CarteTactique) {
+        if (carte instanceof CarteExtension) {
+            jouerExtension(joueur, (CarteExtension) carte, borne);
+        } else if (carte instanceof CarteTactique) {
             jouerTactique(joueur, (CarteTactique) carte, borne);
         } else {
             joueur.jouerCarte(carte, borne);
@@ -254,14 +311,33 @@ public final class Partie {
         notifier(EvenementPartie.CARTE_POSEE);
     }
 
+    private void jouerExtension(final Joueur joueur, final CarteExtension carte, final Borne borne)
+            throws CoupInvalideException {
+        if (borne == null || !joueur.getMain().contains(carte)
+                || !carte.estJouableSurBorne(borne, joueur)) {
+            throw new CoupInvalideException("Impossible de jouer " + carte.getNom() + ".");
+        }
+        try {
+            carte.appliquerEffet(this, joueur, adversaireDe(joueur));
+        } catch (CoupInvalideException e) {
+            throw e;
+        } catch (SchottenTottenException e) {
+            throw new CoupInvalideException(e.getMessage());
+        }
+        joueur.getMain().remove(carte);
+        defausse.defausser(carte);
+    }
+
     /**
-     * Joue une carte Tactique : une troupe d'élite se pose comme une carte Clan, un mode de combat
+     * Joue une carte Tactique : une troupe d'élite se pose comme une carte Clan, un
+     * mode de combat
      * reste à côté de la borne et une ruse agit puis rejoint la défausse.
      *
      * @param joueur joueur qui joue la carte
-     * @param carte carte Tactique de sa main
-     * @param borne borne visée (pour une ruse, celle où se trouve la carte visée)
-     * @throws CoupInvalideException si le coup est refusé ; la partie reste inchangée
+     * @param carte  carte Tactique de sa main
+     * @param borne  borne visée (pour une ruse, celle où se trouve la carte visée)
+     * @throws CoupInvalideException si le coup est refusé ; la partie reste
+     *                               inchangée
      */
     private void jouerTactique(final Joueur joueur, final CarteTactique carte, final Borne borne)
             throws CoupInvalideException {
@@ -281,9 +357,10 @@ public final class Partie {
      * Joue un mode de combat ou une ruse de la main d'un joueur.
      *
      * @param joueur joueur qui joue la carte
-     * @param carte mode de combat ou ruse
-     * @param borne borne visée
-     * @throws CoupInvalideException si la carte n'est pas en main ou n'est pas jouable
+     * @param carte  mode de combat ou ruse
+     * @param borne  borne visée
+     * @throws CoupInvalideException si la carte n'est pas en main ou n'est pas
+     *                               jouable
      */
     private void jouerModeOuRuse(final Joueur joueur, final CarteTactique carte, final Borne borne)
             throws CoupInvalideException {
@@ -317,7 +394,8 @@ public final class Partie {
     /**
      * Donne la pioche des cartes Tactique.
      *
-     * @return la pioche, vide si la variante tactique n'est pas jouée, ou {@code null} si la
+     * @return la pioche, vide si la variante tactique n'est pas jouée, ou
+     *         {@code null} si la
      *         partie n'est pas initialisée
      */
     public Pioche getPiocheTactique() {
@@ -331,7 +409,8 @@ public final class Partie {
     /**
      * Crée les dix cartes Tactique du jeu.
      *
-     * @return deux jokers, un espion, un porte-bouclier, deux modes de combat et quatre ruses
+     * @return deux jokers, un espion, un porte-bouclier, deux modes de combat et
+     *         quatre ruses
      */
     private static List<CarteTactique> creerCartesTactique() {
         final List<CarteTactique> cartes = new ArrayList<>();
@@ -452,7 +531,8 @@ public final class Partie {
     }
 
     /**
-     * Donne les cartes Clan qui ne sont posées sur aucune borne, main des joueurs comprise.
+     * Donne les cartes Clan qui ne sont posées sur aucune borne, main des joueurs
+     * comprise.
      *
      * @return ces cartes, dans l'ordre de création
      */
@@ -467,8 +547,7 @@ public final class Partie {
     }
 
     private boolean possedeAssezDeBornes(final Joueur joueur) {
-        return bornes.stream().filter(b -> b.getRevendiqueePar() == joueur).count()
-                >= BORNES_POUR_GAGNER;
+        return bornes.stream().filter(b -> b.getRevendiqueePar() == joueur).count() >= BORNES_POUR_GAGNER;
     }
 
     private boolean possedeBornesAdjacentes(final Joueur joueur) {

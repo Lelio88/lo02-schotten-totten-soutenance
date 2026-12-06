@@ -20,7 +20,7 @@ public class StrategieOffensive implements Strategie {
 
         if (borneCible != null && !bot.getMain().isEmpty()) {
             Carte carteForte = choisirCartePlusForte(bot, borneCible);
-            bot.jouerCarte(carteForte, borneCible);
+            p.poserCarte(bot, carteForte, borneCible);
         }
 
         // Tente de revendiquer dès que ses 3 cartes sont posées sur une borne
@@ -34,7 +34,9 @@ public class StrategieOffensive implements Strategie {
             }
         }
 
-        bot.piocher(p.getPioche());
+        if (!p.getPioche().estVide()) {
+            bot.piocher(p.getPioche());
+        }
     }
 
     private Borne choisirBorneAdverse(Joueur bot, Joueur adversaire, List<Borne> bornes) {

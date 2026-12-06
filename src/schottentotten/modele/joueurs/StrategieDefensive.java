@@ -18,7 +18,7 @@ public class StrategieDefensive implements Strategie {
 
         if (borneCible != null && !bot.getMain().isEmpty()) {
             Carte carteChoisie = choisirCarteSynergie(bot, borneCible);
-            bot.jouerCarte(carteChoisie, borneCible);
+            p.poserCarte(bot, carteChoisie, borneCible);
         }
 
         Joueur adversaire = trouverAdversaire(bot, p);
@@ -30,7 +30,9 @@ public class StrategieDefensive implements Strategie {
             }
         }
 
-        bot.piocher(p.getPioche());
+        if (!p.getPioche().estVide()) {
+            bot.piocher(p.getPioche());
+        }
     }
 
     private Borne choisirBorneEngagee(Joueur bot, List<Borne> bornes) {
