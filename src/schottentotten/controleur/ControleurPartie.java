@@ -60,6 +60,20 @@ public class ControleurPartie {
     }
 
     /**
+     * Démarre une nouvelle partie avec les options choisies.
+     *
+     * @param premier joueur qui commence
+     * @param second autre joueur
+     * @param varianteTactique {@code true} pour jouer avec les cartes Tactique
+     * @param avecExtensions {@code true} pour ajouter les cartes d'extension à la pioche
+     * @throws PiocheException si la distribution des cartes échoue
+     */
+    public void demarrer(final Joueur premier, final Joueur second,
+            final boolean varianteTactique, final boolean avecExtensions) throws PiocheException {
+        partie.initialiserPartie(premier, second, varianteTactique, avecExtensions);
+    }
+
+    /**
      * Pose une carte de la main d'un joueur sur une borne.
      *
      * @param joueur joueur qui joue
