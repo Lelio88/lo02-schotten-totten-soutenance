@@ -3,39 +3,44 @@ package schottentotten.modele.joueurs;
 import java.util.List;
 import schottentotten.modele.cartes.Carte;
 import schottentotten.modele.cartes.CarteClan;
-import schottentotten.modele.exceptions.RevendicationInvalideException;
+import schottentotten.modele.cartes.Couleur;
+import schottentotten.modele.cartes.TroupeElite;
 import schottentotten.modele.exceptions.SchottenTottenException;
 import schottentotten.modele.partie.Partie;
 import schottentotten.modele.plateau.Borne;
 
-/**
- * Stratégie agressive : attaque les bornes adverses avec ses cartes fortes et revendique vite.
- */
 public class StrategieOffensive implements Strategie {
 
     @Override
     public void jouerTour(Joueur bot, Partie p) throws SchottenTottenException {
         Joueur adversaire = trouverAdversaire(bot, p);
         Borne borneCible = choisirBorneAdverse(bot, adversaire, p.getBornes());
+        boolean aJoue = false;
 
         if (borneCible != null && !bot.getMain().isEmpty()) {
             Carte carteForte = choisirCartePlusForte(bot, borneCible);
-            p.poserCarte(bot, carteForte, borneCible);
+            if (carteForte != null) {
+                preparerSiTroupeElite(carteForte, borneCible, bot);
+                p.poserCarte(bot, carteForte, borneCible);
+                aJoue = true;
+            }
         }
 
-        // Tente de revendiquer dès que ses 3 cartes sont posées sur une borne
         for (Borne b : p.getBornes()) {
             if (!b.estRevendiquee() && b.estPleine(bot)) {
                 try {
-                    bot.revendiquerBorne(b);
-                } catch (RevendicationInvalideException e) {
-                    // La borne n'est pas encore gagnable : le bot continue sans planter
+                    p.revendiquerBorne(b, bot);
+                } catch (SchottenTottenException e) {
                 }
             }
         }
 
-        if (!p.getPioche().estVide()) {
-            bot.piocher(p.getPioche());
+        if (aJoue) {
+            if (!p.getPioche().estVide()) {
+                bot.piocher(p.getPioche());
+            } else if (!p.getPiocheTactique().estVide()) {
+                bot.piocher(p.getPiocheTactique());
+            }
         }
     }
 
@@ -53,7 +58,6 @@ public class StrategieOffensive implements Strategie {
             }
         }
 
-        // Si l'adversaire n'a encore joué nulle part, on prend la première borne libre
         if (ciblePrioritaire == null) {
             for (Borne b : bornes) {
                 if (!b.estRevendiquee() && !b.estPleine(bot)) {
@@ -65,14 +69,21 @@ public class StrategieOffensive implements Strategie {
     }
 
     private Carte choisirCartePlusForte(Joueur bot, Borne borne) {
-        Carte meilleureCarte = bot.getMain().get(0);
+        Carte meilleureCarte = null;
         int forceMax = -1;
 
         for (Carte c : bot.getMain()) {
+            preparerSiTroupeElite(c, borne, bot);
             if (!c.estJouableSurBorne(borne, bot)) {
                 continue;
             }
-            int force = (c instanceof CarteClan) ? ((CarteClan) c).getForce() : 0;
+            int force = 0;
+            if (c instanceof CarteClan) {
+                force = ((CarteClan) c).getForce();
+            } else if (c instanceof TroupeElite) {
+                force = 9;
+            }
+
             if (force > forceMax) {
                 forceMax = force;
                 meilleureCarte = c;
@@ -88,5 +99,25 @@ public class StrategieOffensive implements Strategie {
             }
         }
         return null;
+    }
+
+    private void preparerSiTroupeElite(Carte c, Borne borne, Joueur bot) {
+        if (!(c instanceof TroupeElite)) {
+            return;
+        }
+        TroupeElite te = (TroupeElite) c;
+        Couleur couleurChoisie = Couleur.ROUGE;
+        for (Carte pose : borne.getCartesJoueur(bot)) {
+            if (pose instanceof CarteClan) {
+                couleurChoisie = ((CarteClan) pose).getCouleur();
+                break;
+            }
+        }
+        te.setCouleur(couleurChoisie);
+        if ("Joker".equalsIgnoreCase(te.getNom())) {
+            te.setForce(TroupeElite.FORCE_MAX);
+        } else if ("Porte-Bouclier".equalsIgnoreCase(te.getNom())) {
+            te.setForce(TroupeElite.FORCE_MAX_PORTE_BOUCLIER);
+        }
     }
 }

@@ -87,6 +87,17 @@ public class TroupeElite extends CarteTactique implements CarteCombattante {
     }
 
     @Override
+    public String toString() {
+        if (estConfiguree()) {
+            return getNom() + " (" + couleur + " " + force + ")";
+        }
+        else{
+            return getNom();
+        }
+        
+    }
+
+    @Override
     public void appliquerEffet(Borne b, Partie p) throws SchottenTottenException {
         if ("Espion".equalsIgnoreCase(this.getNom())) {
             this.force = FORCE_ESPION;

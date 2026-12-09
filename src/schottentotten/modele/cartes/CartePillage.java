@@ -19,7 +19,6 @@ public class CartePillage extends CarteExtension {
             int index = new Random().nextInt(mainAdverse.size());
             Carte carteDefaussee = mainAdverse.remove(index);
             partie.getDefausse().defausser(carteDefaussee);
-            System.out.println(lanceur.getNom() + " utilise Pillage et défausse une carte de "+ adversaire.getNom());
         }
     }
 }

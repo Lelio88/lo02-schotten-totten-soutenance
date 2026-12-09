@@ -7,10 +7,12 @@ import schottentotten.modele.joueurs.JoueurPhysique;
 import schottentotten.modele.joueurs.JoueurVirtuel;
 import schottentotten.modele.joueurs.StrategieDefensive;
 import schottentotten.modele.joueurs.StrategieOffensive;
+import schottentotten.modele.partie.EvenementPartie;
+import schottentotten.modele.partie.ObservateurPartie;
 import schottentotten.modele.partie.Partie;
 import schottentotten.modele.plateau.Borne;
 
-public class VueCLI {
+public class VueCLI implements ObservateurPartie{
 
     private final Scanner scanner;
 
@@ -110,6 +112,9 @@ public class VueCLI {
         for (int i = 0; i < bornes.size(); i++) {
             Borne b = bornes.get(i);
             System.out.println("Borne: " + (i + 1));
+            if (b.getModeCombat() != null) {
+                System.out.println("Mode actif : " + b.getModeCombat().getNom());
+            }
 
             if (b.estRevendiquee()) {
                 System.out.println("Gagnée par: " + b.getRevendiqueePar().getNom());
@@ -141,6 +146,16 @@ public class VueCLI {
         System.out.println("[2] Non");
         int choix = lireEntier(1, 2);
         return choix == 1;
+    }
+    @Override
+    public void miseAJour(Partie partie, EvenementPartie evenement) {
+        if (evenement == EvenementPartie.PARTIE_INITIALISEE
+                || evenement == EvenementPartie.TOUR_TERMINE) {
+            afficherPlateau(partie);
+        } else if (evenement == EvenementPartie.PARTIE_TERMINEE) {
+            afficherPlateau(partie);
+            afficherVainqueur(partie.getVainqueur());
+        }
     }
 
 

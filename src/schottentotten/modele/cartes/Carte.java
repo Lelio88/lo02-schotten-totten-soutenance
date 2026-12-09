@@ -12,6 +12,11 @@ public abstract class Carte {
         return this.nom;
     }
 
+    @Override
+    public String toString() {
+        return this.nom;
+    }
+
     public abstract boolean estJouableSurBorne(Borne b, Joueur j);
 
 }
