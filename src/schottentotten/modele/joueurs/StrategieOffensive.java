@@ -3,6 +3,7 @@ package schottentotten.modele.joueurs;
 import java.util.List;
 import schottentotten.modele.cartes.Carte;
 import schottentotten.modele.cartes.CarteClan;
+import schottentotten.modele.cartes.CarteTactique;
 import schottentotten.modele.cartes.Couleur;
 import schottentotten.modele.cartes.TroupeElite;
 import schottentotten.modele.exceptions.SchottenTottenException;
@@ -18,7 +19,7 @@ public class StrategieOffensive implements Strategie {
         boolean aJoue = false;
 
         if (borneCible != null && !bot.getMain().isEmpty()) {
-            Carte carteForte = choisirCartePlusForte(bot, borneCible);
+            Carte carteForte = choisirCartePlusForte(bot, p, borneCible);
             if (carteForte != null) {
                 preparerSiTroupeElite(carteForte, borneCible, bot);
                 p.poserCarte(bot, carteForte, borneCible);
@@ -69,11 +70,14 @@ public class StrategieOffensive implements Strategie {
         return ciblePrioritaire;
     }
 
-    private Carte choisirCartePlusForte(Joueur bot, Borne borne) {
+    private Carte choisirCartePlusForte(Joueur bot, Partie p, Borne borne) {
         Carte meilleureCarte = null;
         int forceMax = -1;
 
         for (Carte c : bot.getMain()) {
+            if (c instanceof CarteTactique && !p.peutJouerTactique(bot)) {
+                continue;
+            }
             preparerSiTroupeElite(c, borne, bot);
             if (c.estJouableSurBorne(borne, bot)) {
                 int force = 0;

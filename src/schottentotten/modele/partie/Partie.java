@@ -342,7 +342,7 @@ public final class Partie implements Serializable {
      */
     private void jouerTactique(final Joueur joueur, final CarteTactique carte, final Borne borne)
             throws CoupInvalideException {
-        if (nombreTactiquesJouees(joueur) > nombreTactiquesJouees(adversaireDe(joueur))) {
+        if (!peutJouerTactique(joueur)) {
             throw new CoupInvalideException(
                     joueur.getNom() + " a déjà joué plus de cartes Tactique que son adversaire.");
         }
@@ -380,6 +380,17 @@ public final class Partie implements Serializable {
         if (carte instanceof Ruse) {
             defausse.defausser(carte);
         }
+    }
+
+    /**
+     * Indique si un joueur peut encore jouer une carte Tactique : il n'en a jamais joué plus que
+     * son adversaire.
+     *
+     * @param joueur joueur concerné
+     * @return {@code true} si une carte Tactique lui est permise
+     */
+    public boolean peutJouerTactique(final Joueur joueur) {
+        return nombreTactiquesJouees(joueur) <= nombreTactiquesJouees(adversaireDe(joueur));
     }
 
     /**

@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.concurrent.atomic.AtomicInteger;
+import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.Test;
 import schottentotten.controleur.ControleurPartie;
 import schottentotten.modele.joueurs.Joueur;
@@ -39,7 +40,7 @@ class MainTest {
         assertDoesNotThrow(() -> jouer(false, false));
     }
 
-    @Test
+    @RepeatedTest(50)
     void unePartieAvecVarianteEtExtensionsSeTermine() {
         assertDoesNotThrow(() -> jouer(true, true));
     }

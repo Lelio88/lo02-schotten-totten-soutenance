@@ -26,6 +26,9 @@ import schottentotten.vue.cli.VueCLI;
  */
 public final class Main {
 
+    /** Nombre de tours au-delà duquel une partie est jugée sans issue. */
+    private static final int TOURS_MAXIMUM = 1000;
+
     /** Classe utilitaire : pas d'instance. */
     private Main() {
     }
@@ -74,8 +77,10 @@ public final class Main {
     public static Joueur jouerPartie(final ControleurPartie controleur)
             throws SchottenTottenException {
         final Partie partie = controleur.getPartie();
-        while (partie.getVainqueur() == null && !estBloquee(partie)) {
+        int tours = 0;
+        while (partie.getVainqueur() == null && !estBloquee(partie) && tours < TOURS_MAXIMUM) {
             controleur.jouerTour();
+            tours++;
         }
         return partie.getVainqueur();
     }
