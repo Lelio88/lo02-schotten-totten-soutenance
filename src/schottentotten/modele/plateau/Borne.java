@@ -12,6 +12,7 @@ import schottentotten.modele.cartes.ModeCombat;
 import schottentotten.modele.joueurs.Joueur;
 import schottentotten.modele.exceptions.RevendicationInvalideException;
 import schottentotten.modele.exceptions.SchottenTottenException;
+import java.io.Serializable;
 /**
  * Borne de la frontière : deux côtés (un par joueur) qui reçoivent chacun jusqu'à
  * {@value #CARTES_PAR_COTE} cartes, et un éventuel propriétaire une fois revendiquée.
@@ -20,7 +21,7 @@ import schottentotten.modele.exceptions.SchottenTottenException;
  * aucune carte et ne change plus de propriétaire ; {@link #getPremierJoueurComplet()} désigne le
  * premier joueur dont le côté a atteint sa capacité, ce qui sert à départager les égalités.</p>
  */
-public class Borne {
+public class Borne implements Serializable{
 
     /** Nombre de cartes qu'un joueur peut poser de son côté d'une borne, hors effet de carte. */
     public static final int CARTES_PAR_COTE = 3;

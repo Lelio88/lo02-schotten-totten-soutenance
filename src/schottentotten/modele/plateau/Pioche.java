@@ -10,7 +10,7 @@ import java.util.Objects;
 import java.util.Random;
 import schottentotten.modele.cartes.Carte;
 import schottentotten.modele.exceptions.PiocheException;
-
+import java.io.Serializable;
 /**
  * Pile de cartes face cachée dans laquelle les joueurs piochent.
  *
@@ -18,7 +18,7 @@ import schottentotten.modele.exceptions.PiocheException;
  * sans effet sur la pioche. Le générateur aléatoire est injecté pour que le mélange soit
  * reproductible dans les tests et les parties sauvegardées.</p>
  */
-public class Pioche {
+public class Pioche implements Serializable{
 
     /** Cartes restantes ; le sommet de la pile est la tête de la file. */
     private final Deque<Carte> cartes;

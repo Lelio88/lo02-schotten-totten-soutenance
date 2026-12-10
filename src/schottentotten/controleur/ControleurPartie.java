@@ -1,5 +1,6 @@
 package schottentotten.controleur;
 
+import java.io.IOException;
 import java.util.Objects;
 import schottentotten.modele.cartes.Carte;
 import schottentotten.modele.exceptions.CoupInvalideException;
@@ -10,19 +11,32 @@ import schottentotten.modele.joueurs.Joueur;
 import schottentotten.modele.partie.ObservateurPartie;
 import schottentotten.modele.partie.Partie;
 import schottentotten.modele.plateau.Borne;
+import schottentotten.persistance.GestionSauvegarde;
 
 /**
- * Contrôleur du patron MVC : point d'entrée unique des vues (CLI ou Swing) vers la {@link Partie}.
+ * Contrôleur du patron MVC : point d'entrée unique des vues (CLI ou Swing) vers
+ * la {@link Partie}.
  *
- * <p>Choix non évident : les vues n'appellent jamais le modèle pour agir, seulement pour lire ;
- * toute action passe ici, ce qui garantit que la CLI et la GUI appliquent les mêmes règles et que
- * les observateurs sont prévenus de la même façon. Les changements remontent aux vues par le
- * patron Observer de {@link Partie}, que ce contrôleur ne fait que relayer.</p>
+ * <p>
+ * Choix non évident : les vues n'appellent jamais le modèle pour agir,
+ * seulement pour lire ;
+ * toute action passe ici, ce qui garantit que la CLI et la GUI appliquent les
+ * mêmes règles et que
+ * les observateurs sont prévenus de la même façon. Les changements remontent
+ * aux vues par le
+ * patron Observer de {@link Partie}, que ce contrôleur ne fait que relayer.
+ * </p>
  *
- * <p>Invariant : le contrôleur ne garde aucun état de jeu, tout vit dans la partie.</p>
+ * <p>
+ * Invariant : le contrôleur ne garde aucun état de jeu, tout vit dans la
+ * partie.
+ * </p>
  *
- * <p>Exemple : {@code controleur.ajouterObservateur(vue); controleur.demarrer(a, b);
- * controleur.poserCarte(a, carte, borne);}</p>
+ * <p>
+ * Exemple :
+ * {@code controleur.ajouterObservateur(vue); controleur.demarrer(a, b);
+ * controleur.poserCarte(a, carte, borne);}
+ * </p>
  */
 public class ControleurPartie {
 
@@ -52,7 +66,7 @@ public class ControleurPartie {
      * Démarre une nouvelle partie entre deux joueurs.
      *
      * @param premier joueur qui commence
-     * @param second autre joueur
+     * @param second  autre joueur
      * @throws PiocheException si la distribution des cartes échoue
      */
     public void demarrer(final Joueur premier, final Joueur second) throws PiocheException {
@@ -62,10 +76,11 @@ public class ControleurPartie {
     /**
      * Démarre une nouvelle partie avec les options choisies.
      *
-     * @param premier joueur qui commence
-     * @param second autre joueur
+     * @param premier          joueur qui commence
+     * @param second           autre joueur
      * @param varianteTactique {@code true} pour jouer avec les cartes Tactique
-     * @param avecExtensions {@code true} pour ajouter les cartes d'extension à la pioche
+     * @param avecExtensions   {@code true} pour ajouter les cartes d'extension à la
+     *                         pioche
      * @throws PiocheException si la distribution des cartes échoue
      */
     public void demarrer(final Joueur premier, final Joueur second,
@@ -77,8 +92,8 @@ public class ControleurPartie {
      * Pose une carte de la main d'un joueur sur une borne.
      *
      * @param joueur joueur qui joue
-     * @param carte carte à poser
-     * @param borne borne visée
+     * @param carte  carte à poser
+     * @param borne  borne visée
      * @throws CoupInvalideException si le coup est refusé
      */
     public void poserCarte(final Joueur joueur, final Carte carte, final Borne borne)
@@ -90,8 +105,9 @@ public class ControleurPartie {
      * Revendique une borne pour un joueur si les règles le permettent.
      *
      * @param joueur joueur qui revendique
-     * @param borne borne visée
-     * @return {@code true} si la borne lui est attribuée, {@code false} si elle est refusée
+     * @param borne  borne visée
+     * @return {@code true} si la borne lui est attribuée, {@code false} si elle est
+     *         refusée
      * @throws RevendicationInvalideException si la borne ne peut être évaluée
      */
     public boolean revendiquer(final Joueur joueur, final Borne borne)
@@ -125,4 +141,13 @@ public class ControleurPartie {
     public void retirerObservateur(final ObservateurPartie observateur) {
         partie.retirerObservateur(observateur);
     }
+
+    public void sauvegarder(String fichier) throws IOException {
+        GestionSauvegarde.sauvegarder(partie, fichier);
+    }
+
+    public void charger(String fichier) throws IOException, ClassNotFoundException {
+        GestionSauvegarde.charger(fichier);
+    }
+
 }

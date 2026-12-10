@@ -10,8 +10,8 @@ import schottentotten.modele.exceptions.SchottenTottenException;
 import schottentotten.modele.partie.Partie;
 import schottentotten.modele.plateau.Borne;
 import schottentotten.modele.plateau.Pioche;
-
-public abstract class Joueur {
+import java.io.Serializable;
+public abstract class Joueur implements Serializable {
 
     private String nom;
     private int score;

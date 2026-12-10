@@ -5,14 +5,14 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import schottentotten.modele.cartes.Carte;
-
+import java.io.Serializable;
 /**
  * Pile des cartes défaussées, conservées dans l'ordre où elles ont été jetées.
  *
  * <p>La liste exposée est en lecture seule : seule {@link #defausser(Carte)} fait évoluer la
  * défausse.</p>
  */
-public class Defausse {
+public class Defausse implements Serializable{
 
     /** Cartes défaussées, de la plus ancienne à la plus récente. */
     private final List<Carte> cartes = new ArrayList<>();

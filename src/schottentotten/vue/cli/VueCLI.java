@@ -1,4 +1,5 @@
 package schottentotten.vue.cli;
+
 import java.util.List;
 import java.util.Scanner;
 
@@ -12,7 +13,7 @@ import schottentotten.modele.partie.ObservateurPartie;
 import schottentotten.modele.partie.Partie;
 import schottentotten.modele.plateau.Borne;
 
-public class VueCLI implements ObservateurPartie{
+public class VueCLI implements ObservateurPartie {
 
     private final Scanner scanner;
 
@@ -80,18 +81,17 @@ public class VueCLI implements ObservateurPartie{
             }
         }
 
-        return new Joueur[] {j1, j2};
+        return new Joueur[] { j1, j2 };
     }
 
-
-    private int lireEntier(int min, int max){
-        int choix = min -1;
+    private int lireEntier(int min, int max) {
+        int choix = min - 1;
         while (choix < min || choix > max) {
             System.out.print("Votre choix : ");
             try {
                 choix = Integer.parseInt(scanner.nextLine());
                 if (choix < min || choix > max) {
-                    throw new IllegalArgumentException("Le choix doit être entre " + min + "et "+ max);
+                    throw new IllegalArgumentException("Le choix doit être entre " + min + "et " + max);
                 }
             } catch (NumberFormatException e) {
                 System.out.println("Erreur : veuillez entrer un chiffre.");
@@ -140,6 +140,7 @@ public class VueCLI implements ObservateurPartie{
         int choix = lireEntier(1, 2);
         return choix == 1;
     }
+
     public boolean demanderExtensions() {
         System.out.println("Voulez-vous jouer avec les cartes d'extension (Pillage, Échange) ?");
         System.out.println("[1] Oui");
@@ -147,6 +148,7 @@ public class VueCLI implements ObservateurPartie{
         int choix = lireEntier(1, 2);
         return choix == 1;
     }
+
     @Override
     public void miseAJour(Partie partie, EvenementPartie evenement) {
         if (evenement == EvenementPartie.PARTIE_INITIALISEE
@@ -158,5 +160,10 @@ public class VueCLI implements ObservateurPartie{
         }
     }
 
+    public boolean demanderChargerPartie() {
+        System.out.println("[1] Nouvelle partie");
+        System.out.println("[2] Charger la sauvegarde");
+        return lireEntier(1, 2) == 2;
+    }
 
 }

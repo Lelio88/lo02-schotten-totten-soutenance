@@ -10,11 +10,19 @@ import schottentotten.vue.cli.VueCLI;
 /**
  * Point d'entrée de l'application en ligne de commande.
  *
- * <p>Choix non évident : la boucle de jeu vit dans {@link #jouerPartie(ControleurPartie)}, que les
- * tests appellent sans clavier ; {@link #main} ne fait que brancher la vue et lancer la partie.</p>
+ * <p>
+ * Choix non évident : la boucle de jeu vit dans
+ * {@link #jouerPartie(ControleurPartie)}, que les
+ * tests appellent sans clavier ; {@link #main} ne fait que brancher la vue et
+ * lancer la partie.
+ * </p>
  *
- * <p>Invariant : la boucle s'arrête dès qu'un joueur gagne ou que plus aucun tour ne peut changer
- * la partie (pioche et mains vides), pour qu'une partie entre bots se termine toujours.</p>
+ * <p>
+ * Invariant : la boucle s'arrête dès qu'un joueur gagne ou que plus aucun tour
+ * ne peut changer
+ * la partie (pioche et mains vides), pour qu'une partie entre bots se termine
+ * toujours.
+ * </p>
  */
 public final class Main {
 
@@ -30,10 +38,6 @@ public final class Main {
      */
     public static void main(final String[] args) throws SchottenTottenException {
         final VueCLI vue = new VueCLI();
-        final Joueur[] joueurs = vue.configurerJoueurs();
-        final boolean tactique = vue.demanderVarianteTactique();
-        final boolean extensions = vue.demanderExtensions();
-
         final ControleurPartie controleur = new ControleurPartie(Partie.getInstance());
         controleur.ajouterObservateur((partie, evenement) -> {
             if (evenement == EvenementPartie.TOUR_TERMINE
@@ -41,7 +45,22 @@ public final class Main {
                 vue.afficherPlateau(partie);
             }
         });
-        controleur.demarrer(joueurs[0], joueurs[1], tactique, extensions);
+
+        if (vue.demanderChargerPartie()) {
+            try {
+                controleur.charger("sauvegarde.ser");
+                vue.afficherPlateau(controleur.getPartie());
+            } catch (Exception e) {
+                System.out.println("Impossible de charger la sauvegarde : " + e.getMessage());
+                return;
+            }
+        } else {
+            final Joueur[] joueurs = vue.configurerJoueurs();
+            final boolean tactique = vue.demanderVarianteTactique();
+            final boolean extensions = vue.demanderExtensions();
+            controleur.demarrer(joueurs[0], joueurs[1], tactique, extensions);
+        }
+
         vue.afficherVainqueur(jouerPartie(controleur));
     }
 

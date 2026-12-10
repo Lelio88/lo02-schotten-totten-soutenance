@@ -1,7 +1,8 @@
 package schottentotten.modele.cartes;
 import schottentotten.modele.plateau.Borne;
 import schottentotten.modele.joueurs.Joueur;
-public abstract class Carte {
+import java.io.Serializable;
+public abstract class Carte implements Serializable{
     private String nom;
 
     protected Carte(String nom){

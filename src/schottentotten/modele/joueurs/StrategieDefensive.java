@@ -9,20 +9,21 @@ import schottentotten.modele.exceptions.SchottenTottenException;
 import schottentotten.modele.partie.Partie;
 import schottentotten.modele.plateau.Borne;
 
-
 public class StrategieDefensive implements Strategie {
 
     @Override
     public void jouerTour(Joueur bot, Partie p) throws SchottenTottenException {
         Borne borneCible = choisirBorneEngagee(bot, p.getBornes());
+        boolean aJoue = false;
 
         if (borneCible != null && !bot.getMain().isEmpty()) {
-        Carte carteChoisie = choisirCarteSynergie(bot, borneCible);
-        if (carteChoisie != null) {
-            preparerSiTroupeElite(carteChoisie, borneCible, bot);
-            p.poserCarte(bot, carteChoisie, borneCible);
+            Carte carteChoisie = choisirCarteSynergie(bot, borneCible);
+            if (carteChoisie != null) {
+                preparerSiTroupeElite(carteChoisie, borneCible, bot);
+                p.poserCarte(bot, carteChoisie, borneCible);
+                aJoue = true;
+            }
         }
-    }
 
         Joueur adversaire = trouverAdversaire(bot, p);
         for (Borne b : p.getBornes()) {
@@ -34,12 +35,16 @@ public class StrategieDefensive implements Strategie {
             }
         }
 
-        if (!p.getPioche().estVide()) {
-            bot.piocher(p.getPioche());
-        } else if (!p.getPiocheTactique().estVide()) {
-            bot.piocher(p.getPiocheTactique());
+        if (aJoue) {
+            if (p.getPiocheTactique() != null && !p.getPiocheTactique().estVide()
+                    && (p.getPioche().estVide() || Math.random() < 0.2)) {
+                bot.piocher(p.getPiocheTactique());
+            } else if (!p.getPioche().estVide()) {
+                bot.piocher(p.getPioche());
+            }
         }
     }
+
 
     private Borne choisirBorneEngagee(Joueur bot, List<Borne> bornes) {
         Borne meilleureBorne = null;
@@ -55,7 +60,6 @@ public class StrategieDefensive implements Strategie {
             }
         }
 
-  
         if (meilleureBorne == null) {
             for (Borne b : bornes) {
                 if (!b.estRevendiquee() && !b.estPleine(bot)) {
@@ -66,42 +70,39 @@ public class StrategieDefensive implements Strategie {
         return meilleureBorne;
     }
 
-        private Carte choisirCarteSynergie(Joueur bot, Borne borne) {
+    private Carte choisirCarteSynergie(Joueur bot, Borne borne) {
         List<Carte> cartesPosees = borne.getCartesJoueur(bot);
         Carte meilleureCarte = null;
         int meilleurScore = -1;
 
         for (Carte c : bot.getMain()) {
             preparerSiTroupeElite(c, borne, bot);
-            if (!c.estJouableSurBorne(borne, bot)) {
-                continue;
-            }
-            int score = 0;
-            if (c instanceof CarteClan) {
-                CarteClan clanMain = (CarteClan) c;
-                score = clanMain.getForce();
-                for (Carte pose : cartesPosees) {
-                    if (pose instanceof CarteClan) {
-                        CarteClan clanPose = (CarteClan) pose;
-                        if (clanMain.getCouleur() == clanPose.getCouleur()
-                                || clanMain.getForce() == clanPose.getForce()) {
-                            score += 10;
+            if (c.estJouableSurBorne(borne, bot)) {
+                int score = 0;
+                if (c instanceof CarteClan) {
+                    CarteClan clanMain = (CarteClan) c;
+                    score = clanMain.getForce();
+                    for (Carte pose : cartesPosees) {
+                        if (pose instanceof CarteClan) {
+                            CarteClan clanPose = (CarteClan) pose;
+                            if (clanMain.getCouleur() == clanPose.getCouleur()
+                                    || clanMain.getForce() == clanPose.getForce()) {
+                                score += 10;
+                            }
                         }
                     }
+                } else if (c instanceof TroupeElite) {
+                    score = 8;
                 }
-            } else if (c instanceof TroupeElite) {
-                score = 8;
-            }
 
-            if (score > meilleurScore) {
-                meilleurScore = score;
-                meilleureCarte = c;
+                if (score > meilleurScore) {
+                    meilleurScore = score;
+                    meilleureCarte = c;
+                }
             }
         }
         return meilleureCarte;
     }
-
-
 
     private Joueur trouverAdversaire(Joueur bot, Partie p) {
         for (Joueur j : p.getJoueurs()) {

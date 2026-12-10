@@ -29,6 +29,7 @@ import schottentotten.modele.exceptions.RevendicationInvalideException;
 import schottentotten.modele.exceptions.SchottenTottenException;
 import schottentotten.modele.plateau.Revendication;
 import schottentotten.modele.cartes.CarteExtension;
+import java.io.Serializable;
 
 /**
  * Partie de Schotten Totten : plateau, pioche, défausse, joueurs et déroulement
@@ -57,7 +58,7 @@ import schottentotten.modele.cartes.CarteExtension;
  * nouvelle partie : une vue reste branchée d'une partie à l'autre.
  * </p>
  */
-public final class Partie {
+public final class Partie implements Serializable {
 
     /** Nombre de bornes de la frontière. */
     public static final int NOMBRE_BORNES = 9;
@@ -116,7 +117,7 @@ public final class Partie {
      * Vues abonnées ; liste à copie à l'écriture, car un abonné peut se retirer en
      * réagissant.
      */
-    private final List<ObservateurPartie> observateurs = new CopyOnWriteArrayList<>();
+    private final transient List<ObservateurPartie> observateurs = new CopyOnWriteArrayList<>();
 
     /** Constructeur privé : seule {@link #getInstance()} crée la partie. */
     private Partie() {
@@ -559,5 +560,18 @@ public final class Partie {
             }
         }
         return false;
+    }
+
+    public void restaurer(Partie autre) {
+        this.bornes = autre.bornes;
+        this.cartesClan = autre.cartesClan;
+        this.pioche = autre.pioche;
+        this.piocheTactique = autre.piocheTactique;
+        this.tactiquesJouees.clear();
+        this.tactiquesJouees.putAll(autre.tactiquesJouees);
+        this.defausse = autre.defausse;
+        this.joueurs = autre.joueurs;
+        this.joueurActuel = autre.joueurActuel;
+        notifier(EvenementPartie.PARTIE_INITIALISEE);
     }
 }

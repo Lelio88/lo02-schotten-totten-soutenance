@@ -36,10 +36,11 @@ public class StrategieOffensive implements Strategie {
         }
 
         if (aJoue) {
-            if (!p.getPioche().estVide()) {
-                bot.piocher(p.getPioche());
-            } else if (!p.getPiocheTactique().estVide()) {
+            if (p.getPiocheTactique() != null && !p.getPiocheTactique().estVide()
+                    && (p.getPioche().estVide() || Math.random() < 0.2)) {
                 bot.piocher(p.getPiocheTactique());
+            } else if (!p.getPioche().estVide()) {
+                bot.piocher(p.getPioche());
             }
         }
     }
@@ -74,19 +75,18 @@ public class StrategieOffensive implements Strategie {
 
         for (Carte c : bot.getMain()) {
             preparerSiTroupeElite(c, borne, bot);
-            if (!c.estJouableSurBorne(borne, bot)) {
-                continue;
-            }
-            int force = 0;
-            if (c instanceof CarteClan) {
-                force = ((CarteClan) c).getForce();
-            } else if (c instanceof TroupeElite) {
-                force = 9;
-            }
+            if (c.estJouableSurBorne(borne, bot)) {
+                int force = 0;
+                if (c instanceof CarteClan) {
+                    force = ((CarteClan) c).getForce();
+                } else if (c instanceof TroupeElite) {
+                    force = 9;
+                }
 
-            if (force > forceMax) {
-                forceMax = force;
-                meilleureCarte = c;
+                if (force > forceMax) {
+                    forceMax = force;
+                    meilleureCarte = c;
+                }
             }
         }
         return meilleureCarte;
