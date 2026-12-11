@@ -10,7 +10,17 @@ import schottentotten.modele.exceptions.SchottenTottenException;
 import schottentotten.modele.partie.Partie;
 import schottentotten.modele.plateau.Borne;
 
+/**
+ * Stratégie défensive : le bot renforce la borne où il a le plus de cartes avec la carte qui s'accorde le mieux à sa formation.
+ */
 public class StrategieDefensive implements Strategie {
+
+    /**
+     * Crée la stratégie.
+     */
+    public StrategieDefensive() {
+        // aucun état : la stratégie se décide à chaque tour
+    }
 
     @Override
     public void jouerTour(Joueur bot, Partie p) throws SchottenTottenException {
@@ -32,6 +42,7 @@ public class StrategieDefensive implements Strategie {
                 try {
                     p.revendiquerBorne(b, bot);
                 } catch (SchottenTottenException e) {
+                    // la revendication est refusée : la borne reste ouverte, le bot continue
                 }
             }
         }

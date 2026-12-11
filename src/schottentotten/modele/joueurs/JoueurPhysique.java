@@ -16,8 +16,16 @@ import schottentotten.modele.partie.Partie;
 import schottentotten.modele.plateau.Borne;
 import schottentotten.persistance.GestionSauvegarde;
 
+/**
+ * Joueur humain : il choisit ses coups au clavier.
+ */
 public class JoueurPhysique extends Joueur {
 
+    /**
+     * Crée un joueur humain.
+     *
+     * @param n nom du joueur
+     */
     public JoueurPhysique(String n) {
         super(n);
     }

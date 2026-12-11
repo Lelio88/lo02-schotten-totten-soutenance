@@ -10,7 +10,17 @@ import schottentotten.modele.exceptions.SchottenTottenException;
 import schottentotten.modele.partie.Partie;
 import schottentotten.modele.plateau.Borne;
 
+/**
+ * Stratégie offensive : le bot attaque les bornes où l'adversaire a le plus de cartes avec sa carte la plus forte.
+ */
 public class StrategieOffensive implements Strategie {
+
+    /**
+     * Crée la stratégie.
+     */
+    public StrategieOffensive() {
+        // aucun état : la stratégie se décide à chaque tour
+    }
 
     @Override
     public void jouerTour(Joueur bot, Partie p) throws SchottenTottenException {
@@ -32,6 +42,7 @@ public class StrategieOffensive implements Strategie {
                 try {
                     p.revendiquerBorne(b, bot);
                 } catch (SchottenTottenException e) {
+                    // la revendication est refusée : la borne reste ouverte, le bot continue
                 }
             }
         }
