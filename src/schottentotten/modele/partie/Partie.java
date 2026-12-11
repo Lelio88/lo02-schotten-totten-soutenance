@@ -143,6 +143,8 @@ public final class Partie implements Serializable {
      *
      * @param premier joueur qui commence
      * @param second  autre joueur
+     * @throws PiocheException          si la pioche ne suffit pas à distribuer les
+     *                                  mains
      * @throws NullPointerException     si un joueur est absent
      * @throws IllegalArgumentException si les joueurs sont identiques ou ont déjà
      *                                  des cartes en main
@@ -202,6 +204,18 @@ public final class Partie implements Serializable {
         notifier(EvenementPartie.PARTIE_INITIALISEE);
     }
 
+    /**
+     * Prépare une nouvelle partie, avec ou sans la variante tactique et les cartes d'extension.
+     *
+     * <p>Les extensions ajoutent à la pioche deux cartes Pillage et deux cartes Échange, puis la
+     * pioche est de nouveau mélangée.</p>
+     *
+     * @param premier joueur qui commence
+     * @param second autre joueur
+     * @param varianteTactique {@code true} pour jouer avec les cartes Tactique
+     * @param avecExtensions {@code true} pour ajouter les cartes d'extension à la pioche
+     * @throws PiocheException si la pioche ne suffit pas à distribuer les mains
+     */
     public void initialiserPartie(final Joueur premier, final Joueur second,
             final boolean varianteTactique, final boolean avecExtensions) throws PiocheException {
         initialiserPartie(premier, second, varianteTactique);
@@ -223,6 +237,7 @@ public final class Partie implements Serializable {
      * Fait jouer le joueur actuel, puis donne la main à l'autre joueur si la partie
      * continue.
      *
+     * @throws SchottenTottenException si le tour du joueur échoue
      * @throws IllegalStateException si la partie n'est pas initialisée
      */
     public void jouerTour() throws SchottenTottenException {
@@ -573,7 +588,13 @@ public final class Partie implements Serializable {
         return false;
     }
 
-    public void restaurer(Partie autre) {
+    /**
+     * Recopie l'état d'une autre partie dans celle-ci, en gardant les vues abonnées. Sert au
+     * chargement d'une sauvegarde : le Singleton garde son instance.
+     *
+     * @param autre partie dont l'état est repris, par exemple lue dans une sauvegarde
+     */
+    public void restaurer(final Partie autre) {
         this.bornes = autre.bornes;
         this.cartesClan = autre.cartesClan;
         this.pioche = autre.pioche;

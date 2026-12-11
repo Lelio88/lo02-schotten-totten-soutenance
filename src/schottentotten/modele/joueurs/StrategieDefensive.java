@@ -77,7 +77,8 @@ public class StrategieDefensive implements Strategie {
         int meilleurScore = -1;
 
         for (Carte c : bot.getMain()) {
-            if (c instanceof CarteTactique && !p.peutJouerTactique(bot)) {
+            if (c instanceof CarteTactique
+                    && (!(c instanceof TroupeElite) || !p.peutJouerTactique(bot))) {
                 continue;
             }
             preparerSiTroupeElite(c, borne, bot);

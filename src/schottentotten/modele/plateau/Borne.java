@@ -268,15 +268,15 @@ public class Borne implements Serializable{
      * Attribue la borne à un joueur.
      *
      * @param joueur joueur qui revendique la borne
-     * @throws IllegalStateException si la borne est déjà revendiquée
+     * @throws RevendicationInvalideException si la borne est déjà revendiquée
      */
     public void revendiquer(final Joueur joueur) throws RevendicationInvalideException {
-    Objects.requireNonNull(joueur, "joueur");
-    if (estRevendiquee()) {
-        throw new RevendicationInvalideException("La borne " + numero + " est déjà revendiquée");
+        Objects.requireNonNull(joueur, "joueur");
+        if (estRevendiquee()) {
+            throw new RevendicationInvalideException("La borne " + numero + " est déjà revendiquée");
+        }
+        revendiqueePar = joueur;
     }
-    revendiqueePar = joueur;
-}
 
     /**
      * Donne le propriétaire de la borne.

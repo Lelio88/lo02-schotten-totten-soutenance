@@ -58,14 +58,14 @@ public class Pioche implements Serializable{
      * Retire et rend la carte du sommet de la pioche.
      *
      * @return la carte tirée
-     * @throws IllegalStateException si la pioche est vide
+     * @throws PiocheException si la pioche est vide
      */
     public Carte tirerCarte() throws PiocheException {
-    if (cartes.isEmpty()) {
-        throw new PiocheException("La pioche est vide");
+        if (cartes.isEmpty()) {
+            throw new PiocheException("La pioche est vide");
+        }
+        return cartes.removeFirst();
     }
-    return cartes.removeFirst();
-}
 
     /**
      * Remet une carte sous la pioche : ce sera la dernière à être tirée.

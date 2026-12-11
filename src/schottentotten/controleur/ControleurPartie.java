@@ -142,11 +142,25 @@ public class ControleurPartie {
         partie.retirerObservateur(observateur);
     }
 
-    public void sauvegarder(String fichier) throws IOException {
+    /**
+     * Sauvegarde la partie en cours dans un fichier.
+     *
+     * @param fichier chemin du fichier de sauvegarde
+     * @throws IOException si le fichier ne peut pas être écrit
+     */
+    public void sauvegarder(final String fichier) throws IOException {
         GestionSauvegarde.sauvegarder(partie, fichier);
     }
 
-    public void charger(String fichier) throws IOException, ClassNotFoundException {
+    /**
+     * Remplace la partie en cours par celle d'un fichier de sauvegarde ; les vues abonnées sont
+     * prévenues par un {@code PARTIE_INITIALISEE}.
+     *
+     * @param fichier chemin du fichier de sauvegarde
+     * @throws IOException si le fichier ne peut pas être lu
+     * @throws ClassNotFoundException si le fichier ne contient pas une partie
+     */
+    public void charger(final String fichier) throws IOException, ClassNotFoundException {
         GestionSauvegarde.charger(fichier);
     }
 
