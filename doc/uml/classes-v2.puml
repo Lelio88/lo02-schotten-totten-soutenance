@@ -1,8 +1,8 @@
 @startuml classes-v2
-' Diagramme de classes v2 : base = diagramme du binôme (Modelio), corrigé et complété
-' (hiérarchie des cartes, combinaisons, tour de jeu polymorphe). Rendu : java -jar plantuml.jar -tpng classes-v2.puml
+' Diagramme de classes (état de la phase 2, moteur en ligne de commande) : base = diagramme du binôme
+' (Modelio), corrigé puis mis à jour avec le code. Rendu : java -jar plantuml.jar -tpng classes-v2.puml
 ' Code couleur : une couleur par patron de conception (voir légende).
-title Schotten Totten - Diagramme de classes v2
+title Schotten Totten - Diagramme de classes (phase 2)
 
 skinparam classAttributeIconSize 0
 skinparam shadowing false
@@ -15,36 +15,93 @@ skinparam class {
   FontColor #2B1B0E
 }
 
+' --- Point d'entrée, contrôleur et vues ---
+class Main {
+  + {static} main(args : String [*])
+  + {static} jouerPartie(c : ControleurPartie) : Joueur
+}
+
+class ControleurPartie {
+  + demarrer(premier : Joueur, second : Joueur, tactique : boolean, extensions : boolean)
+  + poserCarte(j : Joueur, c : Carte, b : Borne)
+  + revendiquer(j : Joueur, b : Borne) : boolean
+  + jouerTour()
+  + ajouterObservateur(o : ObservateurPartie)
+  + sauvegarder(fichier : String)
+  + charger(fichier : String)
+}
+
+interface ObservateurPartie <<Observer>> #D9EAD3 {
+  + miseAJour(p : Partie, e : EvenementPartie)
+}
+
+enum EvenementPartie #D9EAD3 {
+  PARTIE_INITIALISEE
+  CARTE_POSEE
+  BORNE_REVENDIQUEE
+  TOUR_TERMINE
+  PARTIE_TERMINEE
+}
+
+class VueCLI #D9EAD3 {
+  + configurerJoueurs() : Joueur [2]
+  + afficherPlateau(p : Partie)
+  + afficherVainqueur(j : Joueur)
+  + demanderVarianteTactique() : boolean
+  + demanderExtensions() : boolean
+  + demanderChargerPartie() : boolean
+}
+
+class GestionSauvegarde {
+  + {static} sauvegarder(p : Partie, fichier : String)
+  + {static} charger(fichier : String)
+}
+
 ' --- Jeu ---
 class Partie <<Singleton>> #F4C7C3 {
   - {static} instance : Partie
-  - extensionsActivees : boolean
-  - varianteTactique : boolean
   - joueurActuel : Joueur
   - Partie()
   + {static} getInstance() : Partie
-  + initialiserPartie()
+  + initialiserPartie(premier : Joueur, second : Joueur, tactique : boolean, extensions : boolean)
   + jouerTour()
   + changerJoueur()
+  + poserCarte(j : Joueur, c : Carte, b : Borne)
+  + revendiquerBorne(b : Borne, j : Joueur) : boolean
   + verifierFinPartie() : boolean
-  + sauvegarder(chemin : String)
-  + charger(chemin : String)
+  + getVainqueur() : Joueur
+  + peutJouerTactique(j : Joueur) : boolean
+  + nombreTactiquesJouees(j : Joueur) : int
+  + ajouterObservateur(o : ObservateurPartie)
+  + restaurer(autre : Partie)
 }
 
 class Borne {
   - numero : int
   - revendiqueePar : Joueur
   + ajouterCarte(c : Carte, j : Joueur) : boolean
+  + retirerCarte(c : Carte, j : Joueur) : boolean
   + estPleine(j : Joueur) : boolean
+  + getCapacite() : int
   + evaluerGagnant() : Joueur
+  + formationBat(a : CarteCombattante [*], b : CarteCombattante [*]) : boolean
+  + getPremierJoueurComplet() : Joueur
+  + estRevendiquee() : boolean
   + revendiquer(j : Joueur)
+  + setModeCombat(m : ModeCombat)
   + getCartesJoueur(j : Joueur) : Carte [*]
+}
+
+class Revendication {
+  + {static} estPossible(b : Borne, revendiquant : Joueur, adversaire : Joueur, restantes : CarteCombattante [*]) : boolean
 }
 
 class Pioche {
   + melanger()
   + tirerCarte() : Carte
+  + remettreSous(c : Carte)
   + estVide() : boolean
+  + getNombreCartes() : int
 }
 
 class Defausse {
@@ -58,8 +115,13 @@ enum Combinaison {
   COULEUR
   SUITE
   SOMME
-  + {static} determiner(cartes : Carte [*]) : Combinaison
+  + {static} determiner(cartes : CarteCombattante [*]) : Combinaison
 }
+
+class SchottenTottenException <<exception>>
+class CoupInvalideException <<exception>>
+class PiocheException <<exception>>
+class RevendicationInvalideException <<exception>>
 
 ' --- Joueurs et Strategie ---
 abstract class Joueur {
@@ -73,12 +135,11 @@ abstract class Joueur {
 
 class JoueurPhysique
 class JoueurVirtuel {
-  + definirStrategie(s : Strategie)
+  + setStrategie(s : Strategie)
 }
 
 interface Strategie <<Strategie>> #C9DAF8 {
-  + choisirCarteAJouer(main : Carte [*], plateau : Borne [9]) : Carte
-  + choisirBorneCible(main : Carte [*], plateau : Borne [9]) : Borne
+  + jouerTour(bot : Joueur, p : Partie)
 }
 class StrategieDefensive #C9DAF8
 class StrategieOffensive #C9DAF8
@@ -86,7 +147,7 @@ class StrategieOffensive #C9DAF8
 ' --- Cartes ---
 abstract class Carte {
   - nom : String
-  + {abstract} estJouableSurBorne(b : Borne) : boolean
+  + {abstract} estJouableSurBorne(b : Borne, j : Joueur) : boolean
 }
 
 interface CarteCombattante {
@@ -117,9 +178,11 @@ class Ruse <<ChasseurTete, Stratege, Banshee, Traitre>> {
   + remettre(p : Partie, cartes : List)
 }
 
-class CarteExtension {
-  + appliquerEffetExtension(p : Partie, b : Borne)
+abstract class CarteExtension {
+  + {abstract} appliquerEffet(p : Partie, lanceur : Joueur, adversaire : Joueur)
 }
+class CartePillage
+class CarteEchange
 
 enum Couleur {
   VERT
@@ -130,17 +193,31 @@ enum Couleur {
   JAUNE
 }
 
+' --- MVC : entrée, contrôleur, vues, persistance ---
+Main ..> ControleurPartie : crée
+Main ..> VueCLI : crée
+VueCLI ..|> ObservateurPartie
+VueCLI ..> ControleurPartie
+ControleurPartie --> "1" Partie
+ControleurPartie ..> GestionSauvegarde : utilise
+GestionSauvegarde ..> Partie : sérialise
+Partie o-- "0..*" ObservateurPartie : observateurs
+Partie ..> EvenementPartie : notifie
+ObservateurPartie ..> EvenementPartie
+
 ' --- Structure du jeu ---
 Partie *-- "9" Borne : bornes
-Partie *-- "1..2" Pioche : pioche
+Partie *-- "1" Pioche : pioche
+Partie *-- "0..1" Pioche : piocheTactique
 Partie *-- "0..1" Defausse : defausse
 Partie o-- "2" Joueur : joueurs
 Borne "0..*" --> "0..1" Joueur : revendiqueePar
 Borne o-- "0..8" Carte : cartesPosees
 Borne --> "0..1" ModeCombat : mode
 Joueur o-- "0..7" Carte : main
-Pioche o-- "0..54" Carte : cartesRestantes
+Pioche o-- "0..*" Carte : cartesRestantes
 Defausse o-- "0..*" Carte : cartesDefaussees
+Partie ..> Revendication : utilise
 
 ' --- Joueurs et Strategie ---
 Joueur <|-- JoueurPhysique
@@ -158,14 +235,22 @@ Carte <|-- CarteExtension
 CarteTactique <|-- TroupeElite
 CarteTactique <|-- ModeCombat
 CarteTactique <|-- Ruse
+CarteExtension <|-- CartePillage
+CarteExtension <|-- CarteEchange
 
 ' --- Combinaisons ---
 Borne ..> Combinaison : utilise
 Partie ..> Carte : crée
 
+' --- Exceptions ---
+SchottenTottenException <|-- CoupInvalideException
+SchottenTottenException <|-- PiocheException
+SchottenTottenException <|-- RevendicationInvalideException
+
 legend right
   |= Couleur |= Patron |
   | <back:#F4C7C3>      </back> | Singleton |
   | <back:#C9DAF8>      </back> | Stratégie |
+  | <back:#D9EAD3>      </back> | Observer |
 endlegend
 @enduml

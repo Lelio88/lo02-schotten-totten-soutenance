@@ -1,6 +1,6 @@
 @startuml sequence-evaluation-borne
-' Détail référencé par le diagramme principal : évaluation d'une borne.
-title Évaluation d'une borne
+' Détail référencé par le diagramme principal : revendication et évaluation d'une borne.
+title Revendication et évaluation d'une borne
 
 skinparam shadowing false
 skinparam sequenceMessageAlign center
@@ -11,21 +11,40 @@ skinparam sequence {
   ArrowColor #5A3A1B
 }
 
+participant "partie : Partie" as P
+participant "Revendication" as R
 participant "b : Borne" as B
 participant "Combinaison" as K <<enum>>
 
-B -> B : evaluerGagnant()
-loop pour chaque joueur
-  B -> B : getCartesJoueur(j)
-  B -> K : determiner(cartes)
-  activate K
-  note right : Teste dans l'ordre : suite couleur,\nbrelan, couleur, suite, somme
-  K --> B : combinaison (SUITE_COULEUR, BRELAN, ...)
-  deactivate K
+P -> R : estPossible(b, revendiquant, adversaire, cartesRestantes)
+activate R
+alt la borne est déjà revendiquée ou le côté du revendiquant n'est pas plein
+  R --> P : false
+else les deux côtés sont pleins
+  R -> B : evaluerGagnant()
+  activate B
+  loop pour chaque joueur
+    B -> B : getCartesCombattantes(j)
+  end
+  B -> B : formationBat(premier, second)
+  activate B
+  opt la borne n'est pas sous Colin-Maillard
+    B -> K : determiner(cartes) pour chaque formation
+    note right : Teste dans l'ordre : suite couleur,\nbrelan, couleur, suite, somme
+    K --> B : combinaisons
+  end
+  note over B : Combinaison la plus forte, puis somme des forces\n(somme seule sous Colin-Maillard)
+  deactivate B
+  note over B : Égalité parfaite : le premier joueur\nà avoir complété son côté gagne
+  B --> R : gagnant
+  deactivate B
+  R --> P : gagnant == revendiquant
+else le côté de l'adversaire n'est pas plein
+  loop pour chaque complétion possible avec les cartes non posées
+    R -> B : formationBat(complétion, formation du revendiquant)
+  end
+  note over R : Preuve d'imbattabilité : possible seulement\nsi aucune complétion ne bat le revendiquant
+  R --> P : true ou false
 end
-alt la formation de j est strictement plus forte
-  B -> B : revendiqueePar = j
-else égalité de combinaison
-  note over B : Départage par la somme,\npuis par le 1er joueur à avoir\nposé 3 cartes
-end
+deactivate R
 @enduml

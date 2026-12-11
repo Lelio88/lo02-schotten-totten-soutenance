@@ -1,5 +1,5 @@
 @startuml sequence-initialisation
-' Démarrage d'une partie : patron Singleton.
+' Démarrage d'une partie : patron Singleton, lancé depuis la vue par le contrôleur.
 title Initialisation d'une partie (patron Singleton)
 
 skinparam shadowing false
@@ -13,32 +13,33 @@ skinparam sequence {
 skinparam participant<<singleton>> {
   BackgroundColor #F4C7C3
 }
+skinparam participant<<obs>> {
+  BackgroundColor #D9EAD3
+}
 
-actor "Utilisateur" as U
+participant "Main" as M
+participant "c : ControleurPartie" as C
 participant "Partie" as P <<singleton>>
-participant "c : Carte" as C
 participant "pioche : Pioche" as PI
 participant "j : Joueur" as J
+participant "vue : ObservateurPartie" as V <<obs>>
 
-U -> P : getInstance()
+M -> P : getInstance()
 alt instance == null
   P -> P : new Partie() (constructeur privé)
 end
-P --> U : partie (toujours la même instance)
+P --> M : partie (toujours la même instance)
+M -> C ** : new ControleurPartie(partie)
 
-U -> P : initialiserPartie()
+M -> C : demarrer(premier, second, tactique, extensions)
+C -> P : initialiserPartie(premier, second, tactique, extensions)
 activate P
-P -> C ** : new (54 cartes Clan)
-opt varianteTactique
-  P -> C ** : new (cartes Tactique)
-end
-opt extensionsActivees
-  P -> C ** : new (cartes d'extension)
-end
-P -> PI ** : new (cartes)
+P -> P : crée les 9 bornes
+P -> PI ** : new (54 cartes Clan)
 P -> PI : melanger()
-loop pour chaque joueur j
-  loop 6 fois (7 en variante tactique)
+P -> PI ** : new piocheTactique\n(10 cartes Tactique si variante, sinon vide)
+loop 6 fois (7 en variante tactique)
+  loop pour chaque joueur j
     P -> J : piocher(pioche)
     activate J
     J -> PI : tirerCarte()
@@ -46,5 +47,9 @@ loop pour chaque joueur j
     deactivate J
   end
 end
+opt extensions
+  P -> PI : ajoute 2 CartePillage et 2 CarteEchange à la pioche, puis melanger()
+end
+P --> V : miseAJour(partie, PARTIE_INITIALISEE)
 deactivate P
 @enduml

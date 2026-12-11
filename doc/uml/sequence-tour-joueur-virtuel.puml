@@ -1,7 +1,7 @@
 @startuml sequence-tour-joueur-virtuel
-' Diagramme de séquence principal : un tour d'un joueur virtuel (patron Stratégie).
-' Chaque message correspond à une méthode du diagramme de classes v2.
-title Un tour de jeu : joueur virtuel (patron Stratégie)
+' Diagramme de séquence principal : un tour d'un joueur virtuel (patron Stratégie), avec les
+' notifications du patron Observer. Chaque message correspond à une méthode du code.
+title Un tour de jeu : joueur virtuel (patrons Stratégie et Observer)
 
 skinparam shadowing false
 skinparam sequenceMessageAlign center
@@ -14,55 +14,69 @@ skinparam sequence {
 skinparam participant<<strat>> {
   BackgroundColor #C9DAF8
 }
+skinparam participant<<obs>> {
+  BackgroundColor #D9EAD3
+}
 
+participant "c : ControleurPartie" as C
 participant "partie : Partie" as P
 participant "jv : JoueurVirtuel" as J
 participant "s : StrategieOffensive" as S <<strat>>
 participant "b : Borne" as B
 participant "pioche : Pioche" as PI
+participant "vue : ObservateurPartie" as V <<obs>>
 
+C -> P : jouerTour()
+activate P
 P -> J : jouerTour(partie)
 activate J
+J -> S : jouerTour(jv, partie)
+activate S
 
-== 1. Choisir le coup (délégué à la Stratégie) ==
-J -> S : choisirCarteAJouer(main, plateau)
-S --> J : carte
-J -> S : choisirBorneCible(main, plateau)
-S --> J : b
-
-== 2. Jouer la carte ==
-alt carte.estJouableSurBorne(b)
-  J -> J : jouerCarte(carte, b)
+== 1. Choisir et jouer la carte (la Stratégie décide, la Partie applique les règles) ==
+S -> S : choisir la carte et la borne\n(cartes Tactique exclues si peutJouerTactique(jv) est faux)
+S -> P : poserCarte(jv, carte, b)
+alt carte Clan
+  P -> J : jouerCarte(carte, b)
   J -> B : ajouterCarte(carte, jv)
-  B --> J : true
-else carte non jouable
-  note right of J : Le joueur passe\n(aucune borne jouable)
+else carte Tactique ou Extension
+  P -> P : jouerTactique() ou jouerExtension()\n(refuse le coup si la limite est atteinte)
+end
+P --> V : miseAJour(partie, CARTE_POSEE)
+note right of S : Un coup refusé lève\nCoupInvalideException
+
+== 2. Revendiquer les bornes possibles ==
+loop pour chaque borne non revendiquée dont le côté de jv est plein
+  S -> P : revendiquerBorne(b, jv)
+  P -> P : Revendication.estPossible(b, jv, adversaire, cartes non posées)
+  ref over P, B : Évaluation d'une borne\n(voir diagramme « évaluation »)
+  opt revendication acceptée
+    P -> B : revendiquer(jv)
+    P --> V : miseAJour(partie, BORNE_REVENDIQUEE)
+  end
 end
 
-== 3. Revendiquer les bornes possibles ==
-loop pour chaque borne non revendiquée
-  J -> J : revendiquerBorne(b)
-  J -> B : revendiquer(jv)
-  ref over B : Évaluation d'une borne\n(voir diagramme « évaluation »)
-  B --> J : revendiquée ou refusée
-end
-
-== 4. Piocher ==
-opt la pioche n'est pas vide
-  J -> PI : estVide()
-  PI --> J : false
-  J -> J : piocher(pioche)
+== 3. Piocher (seulement si une carte a été jouée) ==
+opt la pioche Tactique n'est pas vide et (pioche Clan vide ou tirage à 20 %)
+  S -> J : piocher(piocheTactique)
+else la pioche Clan n'est pas vide
+  S -> J : piocher(pioche)
   J -> PI : tirerCarte()
   PI --> J : carte
 end
+S --> J
+deactivate S
 J --> P
 deactivate J
 
-== 5. Fin de tour ==
+== 4. Fin de tour ==
 P -> P : verifierFinPartie()
-alt partie terminée
-  note over P : Le gagnant est déclaré
+alt un joueur a 5 bornes ou 3 bornes adjacentes
+  P --> V : miseAJour(partie, PARTIE_TERMINEE)
 else partie en cours
   P -> P : changerJoueur()
+  P --> V : miseAJour(partie, TOUR_TERMINE)
 end
+P --> C
+deactivate P
 @enduml
