@@ -11,7 +11,8 @@ import schottentotten.modele.partie.Partie;
 import schottentotten.modele.plateau.Borne;
 
 /**
- * Stratégie défensive : le bot renforce la borne où il a le plus de cartes avec la carte qui s'accorde le mieux à sa formation.
+ * Stratégie défensive : le bot renforce la borne où il a le plus de cartes avec la carte qui
+ * s'accorde le mieux à sa formation.
  */
 public class StrategieDefensive implements Strategie {
 

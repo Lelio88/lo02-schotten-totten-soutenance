@@ -5,7 +5,6 @@ import java.util.List;
 import java.util.Objects;
 import java.util.TreeSet;
 import schottentotten.modele.cartes.CarteCombattante;
-import schottentotten.modele.cartes.Couleur;
 
 /**
  * Formations possibles des cartes posées du côté d'un joueur d'une borne.
