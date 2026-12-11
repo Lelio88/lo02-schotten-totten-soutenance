@@ -13,14 +13,28 @@ import schottentotten.modele.partie.ObservateurPartie;
 import schottentotten.modele.partie.Partie;
 import schottentotten.modele.plateau.Borne;
 
+/**
+ * Vue en ligne de commande : elle affiche le plateau et pose les questions de configuration.
+ *
+ * <p>Elle observe la partie et se réaffiche à chaque événement important.</p>
+ */
 public class VueCLI implements ObservateurPartie {
 
+    /** Lecteur du clavier. */
     private final Scanner scanner;
 
+    /**
+     * Crée la vue et ouvre la lecture du clavier.
+     */
     public VueCLI() {
         this.scanner = new Scanner(System.in);
     }
 
+    /**
+     * Demande le mode de jeu, les noms et les comportements des bots, puis crée les joueurs.
+     *
+     * @return les deux joueurs de la partie
+     */
     public Joueur[] configurerJoueurs() {
         System.out.println("Choisissez le mode de jeu souhaité : ");
         System.out.println("[1] Joueur vs Bot");
@@ -84,6 +98,13 @@ public class VueCLI implements ObservateurPartie {
         return new Joueur[] { j1, j2 };
     }
 
+    /**
+     * Lit un entier au clavier jusqu'à ce qu'il soit compris dans l'intervalle.
+     *
+     * @param min plus petite valeur acceptée
+     * @param max plus grande valeur acceptée
+     * @return l'entier saisi
+     */
     private int lireEntier(int min, int max) {
         int choix = min - 1;
         while (choix < min || choix > max) {
@@ -91,7 +112,7 @@ public class VueCLI implements ObservateurPartie {
             try {
                 choix = Integer.parseInt(scanner.nextLine());
                 if (choix < min || choix > max) {
-                    throw new IllegalArgumentException("Le choix doit être entre " + min + "et " + max);
+                    throw new IllegalArgumentException("Le choix doit être entre " + min + " et " + max);
                 }
             } catch (NumberFormatException e) {
                 System.out.println("Erreur : veuillez entrer un chiffre.");
@@ -102,6 +123,11 @@ public class VueCLI implements ObservateurPartie {
         return choix;
     }
 
+    /**
+     * Affiche les bornes avec les cartes posées par chaque joueur.
+     *
+     * @param partie partie à afficher
+     */
     public void afficherPlateau(Partie partie) {
         Joueur j1 = partie.getJoueurs().get(0);
         Joueur j2 = partie.getJoueurs().get(1);
@@ -125,6 +151,11 @@ public class VueCLI implements ObservateurPartie {
         }
     }
 
+    /**
+     * Annonce le résultat de la partie.
+     *
+     * @param vainqueur joueur gagnant, ou {@code null} en cas de match nul
+     */
     public void afficherVainqueur(Joueur vainqueur) {
         if (vainqueur != null) {
             System.out.println("Fin de partie! Vainqueur: " + vainqueur.getNom());
@@ -133,6 +164,11 @@ public class VueCLI implements ObservateurPartie {
         }
     }
 
+    /**
+     * Demande si la partie se joue avec la variante tactique.
+     *
+     * @return {@code true} si le joueur accepte la variante
+     */
     public boolean demanderVarianteTactique() {
         System.out.println("Voulez-vous jouer avec la variante tactique ?");
         System.out.println("[1] Oui");
@@ -141,6 +177,11 @@ public class VueCLI implements ObservateurPartie {
         return choix == 1;
     }
 
+    /**
+     * Demande si la partie se joue avec les cartes d'extension.
+     *
+     * @return {@code true} si le joueur accepte les extensions
+     */
     public boolean demanderExtensions() {
         System.out.println("Voulez-vous jouer avec les cartes d'extension (Pillage, Échange) ?");
         System.out.println("[1] Oui");
@@ -160,6 +201,11 @@ public class VueCLI implements ObservateurPartie {
         }
     }
 
+    /**
+     * Demande s'il faut reprendre la sauvegarde ou commencer une nouvelle partie.
+     *
+     * @return {@code true} si le joueur veut charger la sauvegarde
+     */
     public boolean demanderChargerPartie() {
         System.out.println("[1] Nouvelle partie");
         System.out.println("[2] Charger la sauvegarde");
