@@ -10,14 +10,30 @@ import schottentotten.modele.plateau.Borne;
  */
 public class TroupeElite extends CarteTactique implements CarteCombattante {
 
+    /** Force fixe d'un Espion. */
     public static final int FORCE_ESPION = 7;
+
+    /** Force maximale d'un Porte-Bouclier. */
     public static final int FORCE_MAX_PORTE_BOUCLIER = 3;
+
+    /** Force minimale d'une troupe d'élite. */
     public static final int FORCE_MIN = 1;
+
+    /** Force maximale d'une troupe d'élite. */
     public static final int FORCE_MAX = 9;
 
+    /** Couleur choisie, {@code null} tant que le joueur n'en a pas choisi. */
     private Couleur couleur;
+
+    /** Force choisie, zéro tant que le joueur n'en a pas choisi (sauf pour l'Espion). */
     private int force;
 
+    /**
+     * Crée une troupe d'élite non configurée : l'Espion reçoit sa force fixe, les autres
+     * troupes attendent le choix du joueur.
+     *
+     * @param nom nom de la troupe (Joker, Espion ou Porte-Bouclier)
+     */
     public TroupeElite(String nom) {
         super(nom);
         if ("Espion".equalsIgnoreCase(nom)) {
@@ -25,6 +41,13 @@ public class TroupeElite extends CarteTactique implements CarteCombattante {
         }
     }
 
+    /**
+     * Crée une troupe d'élite déjà configurée.
+     *
+     * @param nom nom de la troupe
+     * @param c   couleur de la troupe
+     * @param f   force de la troupe
+     */
     public TroupeElite(String nom, Couleur c, int f) {
         super(nom);
         this.couleur = c;
@@ -36,6 +59,11 @@ public class TroupeElite extends CarteTactique implements CarteCombattante {
         return this.couleur;
     }
 
+    /**
+     * Choisit la couleur de la troupe.
+     *
+     * @param couleur couleur choisie
+     */
     public void setCouleur(Couleur couleur) {
         this.couleur = couleur;
     }
@@ -45,8 +73,15 @@ public class TroupeElite extends CarteTactique implements CarteCombattante {
         return this.force;
     }
 
+    /**
+     * Choisit la force de la troupe.
+     *
+     * @param force force choisie, entre {@value #FORCE_MIN} et {@value #FORCE_MAX}
+     * @throws IllegalArgumentException si la force est hors limites, différente de 7 pour un
+     *         Espion ou supérieure à 3 pour un Porte-Bouclier
+     */
     public void setForce(int force) {
-        if (force < this.FORCE_MIN || force > this.FORCE_MAX) {
+        if (force < FORCE_MIN || force > FORCE_MAX) {
             throw new IllegalArgumentException("Force invalide pour une Troupe d'Élite : " + force);
         }
         if ("Espion".equalsIgnoreCase(this.getNom()) && force != FORCE_ESPION) {
@@ -91,10 +126,7 @@ public class TroupeElite extends CarteTactique implements CarteCombattante {
         if (estConfiguree()) {
             return getNom() + " (" + couleur + " " + force + ")";
         }
-        else{
-            return getNom();
-        }
-        
+        return getNom();
     }
 
     @Override

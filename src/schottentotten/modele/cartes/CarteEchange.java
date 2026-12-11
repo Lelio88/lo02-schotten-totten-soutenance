@@ -5,7 +5,15 @@ import java.util.Random;
 import schottentotten.modele.joueurs.Joueur;
 import schottentotten.modele.partie.Partie;
 
+/**
+ * Carte d'extension Échange : le lanceur donne une carte de sa main et reçoit une carte de
+ * l'adversaire tirée au hasard.
+ */
 public class CarteEchange extends CarteExtension {
+
+    /**
+     * Crée une carte Échange.
+     */
     public CarteEchange() {
         super("Echange");
     }
