@@ -3,6 +3,7 @@ package schottentotten.vue.cli;
 import java.util.List;
 import java.util.Scanner;
 
+import schottentotten.modele.joueurs.EntreesJoueur;
 import schottentotten.modele.joueurs.Joueur;
 import schottentotten.modele.joueurs.JoueurPhysique;
 import schottentotten.modele.joueurs.JoueurVirtuel;
@@ -16,9 +17,10 @@ import schottentotten.modele.plateau.Borne;
 /**
  * Vue en ligne de commande : elle affiche le plateau et pose les questions de configuration.
  *
- * <p>Elle observe la partie et se réaffiche à chaque événement important.</p>
+ * <p>Elle observe la partie et se réaffiche à chaque événement important. Elle est aussi le canal
+ * des joueurs humains ({@link EntreesJoueur}) : elle est la seule à lire le clavier.</p>
  */
-public class VueCLI implements ObservateurPartie {
+public class VueCLI implements ObservateurPartie, EntreesJoueur {
 
     /** Lecteur du clavier. */
     private final Scanner scanner;
@@ -47,7 +49,7 @@ public class VueCLI implements ObservateurPartie {
 
         if (mode == 1) {
             System.out.println("Nom du joueur 1 : ");
-            j1 = new JoueurPhysique(scanner.nextLine());
+            j1 = new JoueurPhysique(scanner.nextLine(), this);
             System.out.println("Comportement du joueur 2 : ");
             System.out.println("[1] : Défensif [2] : Agressif");
             int choixStrat = lireEntier(1, 2);
@@ -63,9 +65,9 @@ public class VueCLI implements ObservateurPartie {
             }
         } else if (mode == 2) {
             System.out.println("Nom du joueur 1 : ");
-            j1 = new JoueurPhysique(scanner.nextLine());
+            j1 = new JoueurPhysique(scanner.nextLine(), this);
             System.out.println("Nom du joueur 2 : ");
-            j2 = new JoueurPhysique(scanner.nextLine());
+            j2 = new JoueurPhysique(scanner.nextLine(), this);
         } else {
             System.out.println("Comportement du joueur 1 : ");
             System.out.println("[1] : Défensif [2] : Agressif");
@@ -96,6 +98,22 @@ public class VueCLI implements ObservateurPartie {
         }
 
         return new Joueur[] { j1, j2 };
+    }
+
+    @Override
+    public void afficher(final String message) {
+        System.out.println(message);
+    }
+
+    @Override
+    public int lireEntier() {
+        while (true) {
+            try {
+                return Integer.parseInt(scanner.nextLine().trim());
+            } catch (NumberFormatException e) {
+                System.out.println("Saisie invalide : veuillez entrer un nombre entier.");
+            }
+        }
     }
 
     /**

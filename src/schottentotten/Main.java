@@ -3,6 +3,7 @@ package schottentotten;
 import schottentotten.controleur.ControleurPartie;
 import schottentotten.modele.exceptions.SchottenTottenException;
 import schottentotten.modele.joueurs.Joueur;
+import schottentotten.modele.joueurs.JoueurPhysique;
 import schottentotten.modele.partie.EvenementPartie;
 import schottentotten.modele.partie.Partie;
 import schottentotten.vue.cli.VueCLI;
@@ -43,7 +44,8 @@ public final class Main {
         final VueCLI vue = new VueCLI();
         final ControleurPartie controleur = new ControleurPartie(Partie.getInstance());
         controleur.ajouterObservateur((partie, evenement) -> {
-            if (evenement == EvenementPartie.TOUR_TERMINE
+            if (evenement == EvenementPartie.PARTIE_INITIALISEE
+                    || evenement == EvenementPartie.TOUR_TERMINE
                     || evenement == EvenementPartie.PARTIE_TERMINEE) {
                 vue.afficherPlateau(partie);
             }
@@ -52,7 +54,11 @@ public final class Main {
         if (vue.demanderChargerPartie()) {
             try {
                 controleur.charger("sauvegarde.ser");
-                vue.afficherPlateau(controleur.getPartie());
+                for (final Joueur joueur : controleur.getPartie().getJoueurs()) {
+                    if (joueur instanceof JoueurPhysique) {
+                        ((JoueurPhysique) joueur).setEntrees(vue);
+                    }
+                }
             } catch (Exception e) {
                 System.out.println("Impossible de charger la sauvegarde : " + e.getMessage());
                 return;

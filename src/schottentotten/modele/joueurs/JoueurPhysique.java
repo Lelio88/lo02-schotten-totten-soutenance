@@ -2,9 +2,7 @@ package schottentotten.modele.joueurs;
 
 import java.io.IOException;
 import java.util.ArrayList;
-import java.util.InputMismatchException;
 import java.util.List;
-import java.util.Scanner;
 import schottentotten.modele.cartes.Carte;
 import schottentotten.modele.cartes.Couleur;
 import schottentotten.modele.cartes.Ruse;
@@ -17,53 +15,70 @@ import schottentotten.modele.plateau.Borne;
 import schottentotten.persistance.GestionSauvegarde;
 
 /**
- * Joueur humain : il choisit ses coups au clavier.
+ * Joueur humain : il choisit ses coups par l'intermédiaire d'une {@link EntreesJoueur}, fournie
+ * par la vue.
+ *
+ * <p>Les entrées ne sont pas sauvegardées : après un chargement, il faut les rebrancher avec
+ * {@link #setEntrees(EntreesJoueur)}.</p>
  */
 public class JoueurPhysique extends Joueur {
+
+    /** Canal d'échange avec la vue ; absent d'une sauvegarde. */
+    private transient EntreesJoueur entrees;
 
     /**
      * Crée un joueur humain.
      *
      * @param n nom du joueur
+     * @param e canal d'échange avec la vue
      */
-    public JoueurPhysique(String n) {
+    public JoueurPhysique(String n, EntreesJoueur e) {
         super(n);
+        this.entrees = e;
+    }
+
+    /**
+     * Branche le joueur sur un canal d'échange, par exemple après le chargement d'une partie.
+     *
+     * @param e canal d'échange avec la vue
+     */
+    public void setEntrees(EntreesJoueur e) {
+        this.entrees = e;
     }
 
     @Override
     public void jouerTour(Partie p) throws SchottenTottenException {
-        Scanner scanner = new Scanner(System.in);
-        System.out.println("Tour de " + this.getNom());
+        entrees.afficher("Tour de " + this.getNom());
         afficherMain();
         boolean carteJouee = false;
         while (!carteJouee) {
             try {
-                System.out.println("Entrez l'indice de la carte souhaitée (-1 pour passer ou -2 pour sauvegarder) : ");
-                int indiceCarte = scanner.nextInt();
+                entrees.afficher("Entrez l'indice de la carte souhaitée (-1 pour passer ou -2 pour sauvegarder) : ");
+                int indiceCarte = entrees.lireEntier();
                 if (indiceCarte == -1) {
                     carteJouee = true;
                 } else if (indiceCarte == -2) {
                     try {
                         GestionSauvegarde.sauvegarder(p, "sauvegarde.ser");
-                        System.out.println("Partie sauvegardée !");
+                        entrees.afficher("Partie sauvegardée !");
                     } catch (IOException e) {
-                        System.out.println("Erreur de sauvegarde : " + e.getMessage());
+                        entrees.afficher("Erreur de sauvegarde : " + e.getMessage());
                     }
                 } else {
-                    Carte carteChoisie = this.getMain().get(indiceCarte);
+                    Carte carteChoisie = elementDe(this.getMain(), indiceCarte, "carte");
 
-                    System.out.println("Choisissez le numéro de la borne de 1 à 9 : ");
-                    int numeroBorne = scanner.nextInt();
-                    Borne borneChoisie = p.getBornes().get(numeroBorne - 1);
+                    entrees.afficher("Choisissez le numéro de la borne de 1 à 9 : ");
+                    int numeroBorne = entrees.lireEntier();
+                    Borne borneChoisie = borneNumero(p, numeroBorne);
 
                     // Configuration si c'est une Troupe d'Elite
                     if (carteChoisie instanceof TroupeElite) {
                         TroupeElite te = (TroupeElite) carteChoisie;
-                        System.out.println("Couleur : [0] VERT, [1] MAUVE, [2] BLEU, [3] ROUGE, [4] ORANGE, [5] JAUNE");
-                        te.setCouleur(Couleur.values()[scanner.nextInt()]);
+                        entrees.afficher("Couleur : [0] VERT, [1] MAUVE, [2] BLEU, [3] ROUGE, [4] ORANGE, [5] JAUNE");
+                        te.setCouleur(couleurNumero(entrees.lireEntier()));
                         if (!te.getNom().equals("Espion")) {
-                            System.out.println("Choisissez la force de la carte : ");
-                            te.setForce(scanner.nextInt());
+                            entrees.afficher("Choisissez la force de la carte : ");
+                            te.setForce(entrees.lireEntier());
                         }
                     }
 
@@ -74,24 +89,27 @@ public class JoueurPhysique extends Joueur {
                                 : p.getJoueurs().get(0);
 
                         if (ruse.getType() == Ruse.Type.CHASSEUR_DE_TETE) {
-                            System.out.println("Combien de cartes Tactique piocher (0 à 3) ? ");
-                            ruse.choisirPioches(scanner.nextInt());
+                            entrees.afficher("Combien de cartes Tactique piocher (0 à 3) ? ");
+                            ruse.choisirPioches(entrees.lireEntier());
                         } else if (ruse.getType() == Ruse.Type.BANSHEE) {
-                            System.out.println("Cartes adverses : " + borneChoisie.getCartesJoueur(adversaire));
-                            System.out.println("Indice de la carte adverse à défausser : ");
-                            ruse.viser(borneChoisie.getCartesJoueur(adversaire).get(scanner.nextInt()), null);
+                            entrees.afficher("Cartes adverses : " + borneChoisie.getCartesJoueur(adversaire));
+                            entrees.afficher("Indice de la carte adverse à défausser : ");
+                            ruse.viser(elementDe(borneChoisie.getCartesJoueur(adversaire), entrees.lireEntier(),
+                                    "carte adverse"), null);
                         } else if (ruse.getType() == Ruse.Type.STRATEGE) {
-                            System.out.println("Vos cartes : " + borneChoisie.getCartesJoueur(this));
-                            System.out.println("Indice de votre carte à déplacer : ");
-                            Carte cible = borneChoisie.getCartesJoueur(this).get(scanner.nextInt());
-                            System.out.println("Borne de destination (1 à 9) : ");
-                            ruse.viser(cible, p.getBornes().get(scanner.nextInt() - 1));
+                            entrees.afficher("Vos cartes : " + borneChoisie.getCartesJoueur(this));
+                            entrees.afficher("Indice de votre carte à déplacer : ");
+                            Carte cible = elementDe(borneChoisie.getCartesJoueur(this), entrees.lireEntier(),
+                                "carte");
+                            entrees.afficher("Borne de destination (1 à 9) : ");
+                            ruse.viser(cible, borneNumero(p, entrees.lireEntier()));
                         } else if (ruse.getType() == Ruse.Type.TRAITRE) {
-                            System.out.println("Cartes adverses : " + borneChoisie.getCartesJoueur(adversaire));
-                            System.out.println("Indice de la carte adverse à voler : ");
-                            Carte cible = borneChoisie.getCartesJoueur(adversaire).get(scanner.nextInt());
-                            System.out.println("Borne de destination (1 à 9) : ");
-                            ruse.viser(cible, p.getBornes().get(scanner.nextInt() - 1));
+                            entrees.afficher("Cartes adverses : " + borneChoisie.getCartesJoueur(adversaire));
+                            entrees.afficher("Indice de la carte adverse à voler : ");
+                            Carte cible = elementDe(borneChoisie.getCartesJoueur(adversaire),
+                                entrees.lireEntier(), "carte adverse");
+                            entrees.afficher("Borne de destination (1 à 9) : ");
+                            ruse.viser(cible, borneNumero(p, entrees.lireEntier()));
                         }
                     }
 
@@ -103,57 +121,48 @@ public class JoueurPhysique extends Joueur {
                             try {
                                 afficherMain();
                                 List<Carte> aRemettre = new ArrayList<>();
-                                System.out.println("Indice de la 1ère carte à remettre sous la pioche : ");
-                                aRemettre.add(this.getMain().get(scanner.nextInt()));
-                                System.out.println("Indice de la 2ème carte à remettre sous la pioche : ");
-                                aRemettre.add(this.getMain().get(scanner.nextInt()));
+                                entrees.afficher("Indice de la 1ère carte à remettre sous la pioche : ");
+                                aRemettre.add(elementDe(this.getMain(), entrees.lireEntier(), "carte"));
+                                entrees.afficher("Indice de la 2ème carte à remettre sous la pioche : ");
+                                aRemettre.add(elementDe(this.getMain(), entrees.lireEntier(), "carte"));
                                 ((Ruse) carteChoisie).remettre(p, aRemettre);
                                 break;
                             } catch (Exception e) {
-                                System.out.println("Choix invalide, recommencez.");
-                                scanner.nextLine();
+                                entrees.afficher("Choix invalide, recommencez.");
                             }
                         }
                     }
 
                     carteJouee = true;
                 }
-            } catch (InputMismatchException e) {
-                System.out.println("Saisie invalide : veuillez entrer un nombre entier.");
-                scanner.nextLine();
             } catch (IndexOutOfBoundsException | IllegalArgumentException e) {
-                System.out.println("Choix invalide : " + e.getMessage());
+                entrees.afficher("Choix invalide : " + e.getMessage());
             } catch (CoupInvalideException e) {
-                System.out.println("Coup refusé : " + e.getMessage());
+                entrees.afficher("Coup refusé : " + e.getMessage());
             }
         }
 
         try {
-            System.out.println("Voulez-vous revendiquer une borne ? [1] : OUI, [0] : NON : ");
-            int revendication = scanner.nextInt();
-            if (revendication == 1) {
-                System.out.println("Indiquez la borne choisie (entre 1 et 9) : ");
-                int numeroBorneARevendiquer = scanner.nextInt();
-                Borne borneARevendiquer = p.getBornes().get(numeroBorneARevendiquer - 1);
+            if (peutRevendiquer(p) && demanderRevendication()) {
+                entrees.afficher("Indiquez la borne choisie (entre 1 et 9) : ");
+                int numeroBorneARevendiquer = entrees.lireEntier();
+                Borne borneARevendiquer = borneNumero(p, numeroBorneARevendiquer);
                 if (p.revendiquerBorne(borneARevendiquer, this)) {
-                    System.out.println("Borne " + numeroBorneARevendiquer + " revendiquée !");
+                    entrees.afficher("Borne " + numeroBorneARevendiquer + " revendiquée !");
                 } else {
-                    System.out.println("Revendication refusée : conditions non remplies.");
+                    entrees.afficher("Revendication refusée : conditions non remplies.");
                 }
             }
-        } catch (InputMismatchException e) {
-            System.out.println("Saisie invalide, revendication ignorée.");
-            scanner.nextLine();
         } catch (RevendicationInvalideException e) {
-            System.out.println("Revendication impossible : " + e.getMessage());
-        } catch (IndexOutOfBoundsException e) {
-            System.out.println("Numéro saisi invalide, revendication impossible.");
+            entrees.afficher("Revendication impossible : " + e.getMessage());
+        } catch (IllegalArgumentException e) {
+            entrees.afficher("Revendication impossible : " + e.getMessage());
         }
 
         // Choix de la pioche en fin de tour
         if (p.getPiocheTactique() != null && !p.getPiocheTactique().estVide() && !p.getPioche().estVide()) {
-            System.out.println("Piocher dans : [1] Pioche Clan, [2] Pioche Tactique");
-            if (scanner.nextInt() == 2) {
+            entrees.afficher("Piocher dans : [1] Pioche Clan, [2] Pioche Tactique");
+            if (entrees.lireEntier() == 2) {
                 this.piocher(p.getPiocheTactique());
             } else {
                 this.piocher(p.getPioche());
@@ -165,10 +174,88 @@ public class JoueurPhysique extends Joueur {
         }
     }
 
+    /**
+     * Indique si le joueur a une borne à revendiquer : non revendiquée et complète de son côté.
+     *
+     * @param p partie en cours
+     * @return {@code true} si une revendication est envisageable
+     */
+    private boolean peutRevendiquer(final Partie p) {
+        for (Borne b : p.getBornes()) {
+            if (!b.estRevendiquee() && b.estPleine(this)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Demande au joueur s'il veut revendiquer une borne.
+     *
+     * @return {@code true} s'il répond oui
+     */
+    private boolean demanderRevendication() {
+        entrees.afficher("Voulez-vous revendiquer une borne ? [1] : OUI, [0] : NON : ");
+        return entrees.lireEntier() == 1;
+    }
+
+    /**
+     * Donne la borne portant un numéro de 1 à N.
+     *
+     * @param p      partie en cours
+     * @param numero numéro saisi par le joueur
+     * @return la borne correspondante
+     * @throws IllegalArgumentException si le numéro n'est pas celui d'une borne
+     */
+    private static Borne borneNumero(final Partie p, final int numero) {
+        final int nombre = p.getBornes().size();
+        if (numero < 1 || numero > nombre) {
+            throw new IllegalArgumentException(
+                    "La borne doit être comprise entre 1 et " + nombre + ".");
+        }
+        return p.getBornes().get(numero - 1);
+    }
+
+    /**
+     * Donne l'élément d'une liste de cartes à partir de son indice.
+     *
+     * @param cartes liste de cartes
+     * @param indice indice saisi par le joueur
+     * @param nom    nom de l'élément, pour le message d'erreur
+     * @return la carte à cet indice
+     * @throws IllegalArgumentException si l'indice n'existe pas
+     */
+    private static Carte elementDe(final List<Carte> cartes, final int indice, final String nom) {
+        if (cartes.isEmpty()) {
+            throw new IllegalArgumentException("Il n'y a aucune " + nom + " à choisir.");
+        }
+        if (indice < 0 || indice >= cartes.size()) {
+            throw new IllegalArgumentException("La " + nom + " doit être comprise entre 0 et "
+                    + (cartes.size() - 1) + ".");
+        }
+        return cartes.get(indice);
+    }
+
+    /**
+     * Donne la couleur portant un numéro.
+     *
+     * @param numero numéro saisi par le joueur
+     * @return la couleur correspondante
+     * @throws IllegalArgumentException si le numéro n'est pas celui d'une couleur
+     */
+    private static Couleur couleurNumero(final int numero) {
+        final Couleur[] couleurs = Couleur.values();
+        if (numero < 0 || numero >= couleurs.length) {
+            throw new IllegalArgumentException(
+                    "La couleur doit être comprise entre 0 et " + (couleurs.length - 1) + ".");
+        }
+        return couleurs[numero];
+    }
+
     private void afficherMain() {
-        System.out.println("Votre main :");
+        entrees.afficher("Votre main :");
         for (int i = 0; i < this.getMain().size(); i++) {
-            System.out.println("[" + i + "] " + this.getMain().get(i));
+            entrees.afficher("[" + i + "] " + this.getMain().get(i));
         }
     }
 

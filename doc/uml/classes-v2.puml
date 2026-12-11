@@ -133,7 +133,14 @@ abstract class Joueur {
   + revendiquerBorne(b : Borne)
 }
 
-class JoueurPhysique
+interface EntreesJoueur #D9EAD3 {
+  + afficher(message : String)
+  + lireEntier() : int
+}
+
+class JoueurPhysique {
+  + setEntrees(e : EntreesJoueur)
+}
 class JoueurVirtuel {
   + setStrategie(s : Strategie)
 }
@@ -197,6 +204,8 @@ enum Couleur {
 Main ..> ControleurPartie : crée
 Main ..> VueCLI : crée
 VueCLI ..|> ObservateurPartie
+VueCLI ..|> EntreesJoueur
+JoueurPhysique ..> EntreesJoueur : échange par
 VueCLI ..> ControleurPartie
 ControleurPartie --> "1" Partie
 ControleurPartie ..> GestionSauvegarde : utilise
