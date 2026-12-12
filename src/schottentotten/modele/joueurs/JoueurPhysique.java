@@ -73,7 +73,6 @@ public class JoueurPhysique extends Joueur {
                     int numeroBorne = entrees.lireEntier();
                     Borne borneChoisie = borneNumero(p, numeroBorne);
 
-                    // Configuration si c'est une Troupe d'Elite
                     if (carteChoisie instanceof TroupeElite) {
                         TroupeElite te = (TroupeElite) carteChoisie;
                         entrees.afficher("Couleur : [0] VERT, [1] MAUVE, [2] BLEU, [3] ROUGE, [4] ORANGE, [5] JAUNE");
@@ -84,7 +83,6 @@ public class JoueurPhysique extends Joueur {
                         }
                     }
 
-                    // Ciblage si c'est une Ruse
                     if (carteChoisie instanceof Ruse) {
                         Ruse ruse = (Ruse) carteChoisie;
                         Joueur adversaire = (p.getJoueurs().get(0) == this) ? p.getJoueurs().get(1)
@@ -117,7 +115,6 @@ public class JoueurPhysique extends Joueur {
 
                     p.poserCarte(this, carteChoisie, borneChoisie);
 
-                    // Remise des 2 cartes après un Chasseur de Tête
                     if (carteChoisie instanceof Ruse && ((Ruse) carteChoisie).getType() == Ruse.Type.CHASSEUR_DE_TETE) {
                         while (true) {
                             try {

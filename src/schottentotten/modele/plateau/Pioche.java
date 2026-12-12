@@ -1,5 +1,6 @@
 package schottentotten.modele.plateau;
 
+import java.io.Serializable;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -10,7 +11,6 @@ import java.util.Objects;
 import java.util.Random;
 import schottentotten.modele.cartes.Carte;
 import schottentotten.modele.exceptions.PiocheException;
-import java.io.Serializable;
 /**
  * Pile de cartes face cachée dans laquelle les joueurs piochent.
  *

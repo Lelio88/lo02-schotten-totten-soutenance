@@ -15,15 +15,13 @@ import schottentotten.modele.plateau.Pioche;
  * Carte Tactique de ruse (Chasseur de Tête, Stratège, Banshee, Traître) : elle agit sur les cartes
  * déjà posées ou sur les pioches, puis rejoint la défausse.
  *
- * <p>Choix non évident : le joueur désigne d'abord sa cible avec {@link #viser(Carte, Borne)} (ou
+ * <p>Le joueur désigne d'abord sa cible avec {@link #viser(Carte, Borne)} (ou
  * {@link #choisirPioches(int)} pour le Chasseur de Tête), exactement comme il choisit la couleur
  * d'une {@link TroupeElite} avant de la poser ; {@link #appliquerEffet(Borne, Partie)} agit alors
  * sur la borne où se trouve la cible. Le joueur qui joue la ruse est le joueur actuel de la
  * partie.</p>
  *
- * <p>Invariant : une ruse ne se pose jamais d'un côté de borne.</p>
- *
- * <p>Exemple : {@code banshee.viser(carteAdverse, null); banshee.appliquerEffet(borne, partie);}</p>
+ * <p>Une ruse ne se pose jamais d'un côté de borne.</p>
  */
 public class Ruse extends CarteTactique {
 

@@ -11,19 +11,10 @@ import schottentotten.vue.cli.VueCLI;
 /**
  * Point d'entrée de l'application en ligne de commande.
  *
- * <p>
- * Choix non évident : la boucle de jeu vit dans
- * {@link #jouerPartie(ControleurPartie)}, que les
- * tests appellent sans clavier ; {@link #main} ne fait que brancher la vue et
- * lancer la partie.
- * </p>
- *
- * <p>
- * Invariant : la boucle s'arrête dès qu'un joueur gagne ou que plus aucun tour
- * ne peut changer
- * la partie (pioche et mains vides), pour qu'une partie entre bots se termine
- * toujours.
- * </p>
+ * <p>La boucle de jeu est dans {@link #jouerPartie(ControleurPartie)}, que les tests appellent
+ * sans clavier ; {@link #main} ne fait que brancher la vue et lancer la partie. La boucle s'arrête
+ * dès qu'un joueur gagne ou que plus aucun tour ne peut changer la partie (pioche et mains
+ * vides), pour qu'une partie entre bots se termine toujours.</p>
  */
 public final class Main {
 

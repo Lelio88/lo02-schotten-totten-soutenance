@@ -1,11 +1,11 @@
 package schottentotten.modele.plateau;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import schottentotten.modele.cartes.Carte;
-import java.io.Serializable;
 /**
  * Pile des cartes défaussées, conservées dans l'ordre où elles ont été jetées.
  *

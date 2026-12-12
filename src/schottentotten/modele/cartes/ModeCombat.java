@@ -8,12 +8,9 @@ import schottentotten.modele.plateau.Borne;
  * Carte Tactique de mode de combat (Colin-Maillard, Combat de Boue) : elle se pose à côté d'une
  * borne et change la façon dont cette borne se joue.
  *
- * <p>Choix non évident : les deux modes sont décrits par leurs effets (capacité d'un côté, prise
+ * <p>Les deux modes sont décrits par leurs effets (capacité d'un côté, prise
  * en compte des combinaisons) plutôt que reconnus par leur nom, ce qui évite les comparaisons de
- * chaînes. Invariant : une borne n'a qu'un seul mode de combat.</p>
- *
- * <p>Exemple : {@code borne.setModeCombat(ModeCombat.combatDeBoue())} fait passer chaque côté à
- * quatre cartes.</p>
+ * chaînes. Une borne n'a qu'un seul mode de combat.</p>
  */
 public class ModeCombat extends CarteTactique {
 

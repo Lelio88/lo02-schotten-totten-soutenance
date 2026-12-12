@@ -14,29 +14,13 @@ import schottentotten.modele.plateau.Borne;
 import schottentotten.persistance.GestionSauvegarde;
 
 /**
- * Contrôleur du patron MVC : point d'entrée unique des vues (CLI ou Swing) vers
- * la {@link Partie}.
+ * Contrôleur du patron MVC : point d'entrée unique des vues (CLI ou Swing) vers la
+ * {@link Partie}.
  *
- * <p>
- * Choix non évident : les vues n'appellent jamais le modèle pour agir,
- * seulement pour lire ;
- * toute action passe ici, ce qui garantit que la CLI et la GUI appliquent les
- * mêmes règles et que
- * les observateurs sont prévenus de la même façon. Les changements remontent
- * aux vues par le
- * patron Observer de {@link Partie}, que ce contrôleur ne fait que relayer.
- * </p>
- *
- * <p>
- * Invariant : le contrôleur ne garde aucun état de jeu, tout vit dans la
- * partie.
- * </p>
- *
- * <p>
- * Exemple :
- * {@code controleur.ajouterObservateur(vue); controleur.demarrer(a, b);
- * controleur.poserCarte(a, carte, borne);}
- * </p>
+ * <p>Les vues passent par lui pour agir et lisent le modèle directement : la CLI et la GUI
+ * appliquent ainsi les mêmes règles et les observateurs sont prévenus de la même façon. Le
+ * contrôleur ne garde aucun état de jeu, tout vit dans la partie ; les changements remontent aux
+ * vues par le patron Observer de {@link Partie}, qu'il ne fait que relayer.</p>
  */
 public class ControleurPartie {
 

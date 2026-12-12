@@ -9,7 +9,7 @@ import schottentotten.modele.cartes.CarteCombattante;
 /**
  * Formations possibles des cartes posées du côté d'un joueur d'une borne.
  *
- * <p>Invariant : les constantes sont déclarées de la plus forte à la plus faible ;
+ * <p>Les constantes sont déclarées de la plus forte à la plus faible ;
  * {@link #estPlusForteQue(Combinaison)} s'appuie sur cet ordre.</p>
  *
  * <p>Toute carte combattante compte : cartes Clan, et troupes d'élite une fois leur couleur et leur

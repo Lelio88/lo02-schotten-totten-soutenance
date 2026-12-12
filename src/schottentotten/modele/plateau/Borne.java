@@ -16,7 +16,7 @@ import schottentotten.modele.joueurs.Joueur;
  * Borne de la frontière : deux côtés (un par joueur) qui reçoivent chacun jusqu'à
  * {@value #CARTES_PAR_COTE} cartes, et un éventuel propriétaire une fois revendiquée.
  *
- * <p>Invariants : un côté ne dépasse jamais sa capacité (trois cartes, quatre sous Combat de
+ * <p>Un côté ne dépasse jamais sa capacité (trois cartes, quatre sous Combat de
  * Boue) ; une borne revendiquée n'accepte plus aucune carte et ne change plus de
  * propriétaire ; {@link #getPremierJoueurComplet()} désigne le
  * premier joueur dont le côté a atteint sa capacité, ce qui sert à départager les égalités.</p>
