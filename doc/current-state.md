@@ -24,7 +24,8 @@
   - Fait et testé : `Main` et sa boucle `jouerPartie` (parties entre bots, avec et sans variante ni extensions ; arrêt au bout de 1000 tours si la partie ne progresse plus), `VueCLI` (configuration, affichage du plateau, vainqueur).
   - Fait et testé : sauvegarde et chargement (`GestionSauvegarde`, `ControleurPartie.sauvegarder` et `charger`, `Partie.restaurer`) : une partie en cours rechargée est identique, se rejoue jusqu'au bout, et les vues restent abonnées.
   - À vérifier : le tour d'un joueur humain n'a pas de test automatique (saisie console).
-  - Limites connues : la preuve d'imbattabilité d'une revendication ne tient pas compte des troupes d'élite que l'adversaire pourrait encore poser ; l'essai à la main du tour humain a couvert la pose, la sauvegarde, le chargement et les saisies invalides, mais pas les troupes d'élite ni les ruses.
+  - Fait et testé : le tour d'un joueur humain avec des entrées simulées (troupes d'élite, modes de combat, quatre ruses, Pillage, Échange, choix de la pioche, revendications, victoire à cinq bornes ou trois adjacentes, passage de tour sans pioche) et des parties entières entre humains simulés et bots. Parties de bout en bout par la console (humain contre bot, humain contre humain, bot contre bot, avec et sans variante, sauvegarde puis chargement) jouées sans erreur.
+  - Limites connues : la preuve d'imbattabilité d'une revendication ne tient pas compte des troupes d'élite que l'adversaire pourrait encore poser ; un joueur humain peut passer son tour même s'il peut jouer une carte (la règle officielle l'interdit).
   - Diagramme de classes (`doc/uml/classes-v2.puml`) à jour avec le code de la phase 2.
 - Phase 3 (interface graphique MVC) : en cours.
   - Fait et testé : `ControleurPartie` (point d'entrée des vues : démarrer, poser une carte, revendiquer, jouer un tour) et l'Observer (`ObservateurPartie`, `EvenementPartie`, notifiés par `Partie`).

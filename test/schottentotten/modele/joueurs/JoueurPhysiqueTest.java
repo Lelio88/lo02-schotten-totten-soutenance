@@ -4,10 +4,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.util.ArrayDeque;
-import java.util.ArrayList;
-import java.util.Deque;
-import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import schottentotten.controleur.ControleurPartie;
@@ -16,33 +12,6 @@ import schottentotten.modele.partie.Partie;
 
 /** Tour d'un joueur humain piloté par des entrées simulées, sans clavier. */
 class JoueurPhysiqueTest {
-
-    /** Entrées simulées : une file de nombres et la liste des messages affichés. */
-    private static final class EntreesSimulees implements EntreesJoueur {
-
-        private final Deque<Integer> reponses = new ArrayDeque<>();
-        private final List<String> messages = new ArrayList<>();
-
-        EntreesSimulees(final int... valeurs) {
-            for (final int valeur : valeurs) {
-                reponses.add(valeur);
-            }
-        }
-
-        @Override
-        public void afficher(final String message) {
-            messages.add(message);
-        }
-
-        @Override
-        public int lireEntier() {
-            return reponses.removeFirst();
-        }
-
-        boolean afficheUnMessageContenant(final String extrait) {
-            return messages.stream().anyMatch(m -> m.contains(extrait));
-        }
-    }
 
     private JoueurPhysique humain;
     private Partie partie;

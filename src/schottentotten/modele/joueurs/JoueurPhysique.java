@@ -8,6 +8,7 @@ import schottentotten.modele.cartes.Couleur;
 import schottentotten.modele.cartes.Ruse;
 import schottentotten.modele.cartes.TroupeElite;
 import schottentotten.modele.exceptions.CoupInvalideException;
+import schottentotten.modele.exceptions.PiocheException;
 import schottentotten.modele.exceptions.RevendicationInvalideException;
 import schottentotten.modele.exceptions.SchottenTottenException;
 import schottentotten.modele.partie.Partie;
@@ -51,6 +52,7 @@ public class JoueurPhysique extends Joueur {
         entrees.afficher("Tour de " + this.getNom());
         afficherMain();
         boolean carteJouee = false;
+        boolean aPose = false;
         while (!carteJouee) {
             try {
                 entrees.afficher("Entrez l'indice de la carte souhaitée (-1 pour passer ou -2 pour sauvegarder) : ");
@@ -133,6 +135,7 @@ public class JoueurPhysique extends Joueur {
                         }
                     }
 
+                    aPose = true;
                     carteJouee = true;
                 }
             } catch (IndexOutOfBoundsException | IllegalArgumentException e) {
@@ -159,7 +162,19 @@ public class JoueurPhysique extends Joueur {
             entrees.afficher("Revendication impossible : " + e.getMessage());
         }
 
-        // Choix de la pioche en fin de tour
+        if (aPose) {
+            piocherEnFinDeTour(p);
+        }
+    }
+
+    /**
+     * Pioche la carte de fin de tour, dans la pioche choisie quand la variante tactique en
+     * propose deux.
+     *
+     * @param p partie en cours
+     * @throws PiocheException si une pioche est absente
+     */
+    private void piocherEnFinDeTour(final Partie p) throws PiocheException {
         if (p.getPiocheTactique() != null && !p.getPiocheTactique().estVide() && !p.getPioche().estVide()) {
             entrees.afficher("Piocher dans : [1] Pioche Clan, [2] Pioche Tactique");
             if (entrees.lireEntier() == 2) {
