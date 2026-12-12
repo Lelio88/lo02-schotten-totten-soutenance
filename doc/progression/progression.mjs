@@ -20,8 +20,8 @@ import { fileURLToPath } from "node:url";
 
 /** Avancement réel de chaque tâche, en pourcentage. */
 const AVANCEMENT = {
-  L1: 0, L2: 0, L3: 0, L4: 0, L5: 0, L6: 0, L7: 0, L8: 0, L9: 0, L10: 0, L11: 0,
-  P1: 0, P2: 0, P3: 0, P4: 0, P5: 0, P6: 0, P7: 0, P8: 0, P9: 0, P10: 0, P11: 0, P12: 0, P13: 0,
+  L1: 100, L2: 100, L3: 100, L4: 100, L5: 100, L6: 100, L7: 100, L8: 0, L9: 0, L10: 0, L11: 0,
+  P1: 100, P2: 100, P3: 100, P4: 100, P5: 100, P6: 100, P7: 100, P8: 0, P9: 0, P10: 0, P11: 0, P12: 0, P13: 0,
 };
 
 const DEBUT = "2026-11-23";

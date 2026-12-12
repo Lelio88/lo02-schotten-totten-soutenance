@@ -55,14 +55,13 @@
         <version>3.5.2</version>
       </plugin>
 
-      <!-- mvnw javadoc:javadoc : génère doc/javadoc ; tout élément non documenté fait échouer la commande. -->
+      <!-- mvnw javadoc:javadoc : génère doc/javadoc/apidocs ; tout élément non documenté fait échouer la commande. -->
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-javadoc-plugin</artifactId>
         <version>3.11.2</version>
         <configuration>
-          <reportOutputDirectory>${project.basedir}/doc</reportOutputDirectory>
-          <destDir>javadoc</destDir>
+          <outputDirectory>${project.basedir}/doc/javadoc</outputDirectory>
           <doclint>all</doclint>
           <failOnWarnings>true</failOnWarnings>
           <locale>fr</locale>
