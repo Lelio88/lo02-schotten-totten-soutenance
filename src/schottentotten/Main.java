@@ -1,12 +1,15 @@
 package schottentotten;
 
+import java.awt.GraphicsEnvironment;
 import schottentotten.controleur.ControleurPartie;
+import schottentotten.controleur.ControleurSaisie;
 import schottentotten.modele.exceptions.SchottenTottenException;
 import schottentotten.modele.joueurs.Joueur;
 import schottentotten.modele.joueurs.JoueurPhysique;
 import schottentotten.modele.partie.EvenementPartie;
 import schottentotten.modele.partie.Partie;
 import schottentotten.vue.cli.VueCLI;
+import schottentotten.vue.gui.VueGUI;
 
 /**
  * Point d'entrée de l'application en ligne de commande.
@@ -34,6 +37,12 @@ public final class Main {
     public static void main(final String[] args) throws SchottenTottenException {
         final VueCLI vue = new VueCLI();
         final ControleurPartie controleur = new ControleurPartie(Partie.getInstance());
+        final ControleurSaisie saisie = new ControleurSaisie(vue);
+        final boolean avecFenetre = !GraphicsEnvironment.isHeadless();
+        if (avecFenetre) {
+            VueGUI.ouvrir(controleur, saisie);
+        }
+
         controleur.ajouterObservateur((partie, evenement) -> {
             if (evenement == EvenementPartie.PARTIE_INITIALISEE
                     || evenement == EvenementPartie.TOUR_TERMINE
@@ -61,6 +70,9 @@ public final class Main {
             controleur.demarrer(joueurs[0], joueurs[1], tactique, extensions);
         }
 
+        if (avecFenetre) {
+            saisie.brancherJoueurs(controleur);
+        }
         vue.afficherVainqueur(jouerPartie(controleur));
     }
 

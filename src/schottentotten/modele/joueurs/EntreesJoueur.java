@@ -23,4 +23,24 @@ public interface EntreesJoueur {
      * @return l'entier saisi
      */
     int lireEntier();
+
+    default int lireCarte() {
+        return lireEntier();
+    }
+
+    default int lireBorne() {
+        return lireEntier();
+    }
+
+    default int lireRevendication() {
+        return lireEntier();
+    }
+
+    default int lirePioche() {
+        return lireEntier();
+    }
+
+    default void signaler(String message) {
+        afficher(message);
+    }
 }
