@@ -56,21 +56,21 @@ public class JoueurPhysique extends Joueur {
         while (!carteJouee) {
             try {
                 entrees.afficher("Entrez l'indice de la carte souhaitée (-1 pour passer ou -2 pour sauvegarder) : ");
-                int indiceCarte = entrees.lireEntier();
+                int indiceCarte = entrees.lireCarte();
                 if (indiceCarte == -1) {
                     carteJouee = true;
                 } else if (indiceCarte == -2) {
                     try {
                         GestionSauvegarde.sauvegarder(p, "sauvegarde.ser");
-                        entrees.afficher("Partie sauvegardée !");
+                        entrees.signaler("Partie sauvegardée !");
                     } catch (IOException e) {
-                        entrees.afficher("Erreur de sauvegarde : " + e.getMessage());
+                        entrees.signaler("Erreur de sauvegarde : " + e.getMessage());
                     }
                 } else {
                     Carte carteChoisie = elementDe(this.getMain(), indiceCarte, "carte");
 
                     entrees.afficher("Choisissez le numéro de la borne de 1 à 9 : ");
-                    int numeroBorne = entrees.lireEntier();
+                    int numeroBorne = entrees.lireBorne();
                     Borne borneChoisie = borneNumero(p, numeroBorne);
 
                     if (carteChoisie instanceof TroupeElite) {
@@ -127,7 +127,7 @@ public class JoueurPhysique extends Joueur {
                                 ((Ruse) carteChoisie).remettre(p, aRemettre);
                                 break;
                             } catch (Exception e) {
-                                entrees.afficher("Choix invalide, recommencez.");
+                                entrees.signaler("Choix invalide, recommencez.");
                             }
                         }
                     }
@@ -136,27 +136,27 @@ public class JoueurPhysique extends Joueur {
                     carteJouee = true;
                 }
             } catch (IndexOutOfBoundsException | IllegalArgumentException e) {
-                entrees.afficher("Choix invalide : " + e.getMessage());
+                entrees.signaler("Choix invalide : " + e.getMessage());
             } catch (CoupInvalideException e) {
-                entrees.afficher("Coup refusé : " + e.getMessage());
+                entrees.signaler("Coup refusé : " + e.getMessage());
             }
         }
 
         try {
             if (peutRevendiquer(p) && demanderRevendication()) {
                 entrees.afficher("Indiquez la borne choisie (entre 1 et 9) : ");
-                int numeroBorneARevendiquer = entrees.lireEntier();
+                int numeroBorneARevendiquer = entrees.lireBorne();
                 Borne borneARevendiquer = borneNumero(p, numeroBorneARevendiquer);
                 if (p.revendiquerBorne(borneARevendiquer, this)) {
                     entrees.afficher("Borne " + numeroBorneARevendiquer + " revendiquée !");
                 } else {
-                    entrees.afficher("Revendication refusée : conditions non remplies.");
+                    entrees.signaler("Revendication refusée : conditions non remplies.");
                 }
             }
         } catch (RevendicationInvalideException e) {
-            entrees.afficher("Revendication impossible : " + e.getMessage());
+            entrees.signaler("Revendication impossible : " + e.getMessage());
         } catch (IllegalArgumentException e) {
-            entrees.afficher("Revendication impossible : " + e.getMessage());
+            entrees.signaler("Revendication impossible : " + e.getMessage());
         }
 
         if (aPose) {
@@ -174,7 +174,7 @@ public class JoueurPhysique extends Joueur {
     private void piocherEnFinDeTour(final Partie p) throws PiocheException {
         if (p.getPiocheTactique() != null && !p.getPiocheTactique().estVide() && !p.getPioche().estVide()) {
             entrees.afficher("Piocher dans : [1] Pioche Clan, [2] Pioche Tactique");
-            if (entrees.lireEntier() == 2) {
+            if (entrees.lirePioche() == 2) {
                 this.piocher(p.getPiocheTactique());
             } else {
                 this.piocher(p.getPioche());
@@ -208,7 +208,7 @@ public class JoueurPhysique extends Joueur {
      */
     private boolean demanderRevendication() {
         entrees.afficher("Voulez-vous revendiquer une borne ? [1] : OUI, [0] : NON : ");
-        return entrees.lireEntier() == 1;
+        return entrees.lireRevendication() == 1;
     }
 
     /**

@@ -1,8 +1,8 @@
 @startuml classes-v2
-' Diagramme de classes (état de la phase 2, moteur en ligne de commande) : base = diagramme du binôme
+' Diagramme de classes (état de la phase 3, moteur, console et fenêtre Swing) : base = diagramme du binôme
 ' (Modelio), corrigé puis mis à jour avec le code. Rendu : java -jar plantuml.jar -tpng classes-v2.puml
 ' Code couleur : une couleur par patron de conception (voir légende).
-title Schotten Totten - Diagramme de classes (phase 2)
+title Schotten Totten - Diagramme de classes (phase 3)
 
 skinparam classAttributeIconSize 0
 skinparam shadowing false
@@ -50,6 +50,69 @@ class VueCLI #D9EAD3 {
   + demanderVarianteTactique() : boolean
   + demanderExtensions() : boolean
   + demanderChargerPartie() : boolean
+}
+
+class SaisieJoueur #D9EAD3 {
+  + setEcoute(e : EcouteQuestions)
+  + brancher(c : ControleurPartie)
+  + repondre(choix : int, borne : int) : boolean
+}
+
+interface EcouteQuestions #D9EAD3 {
+  + questionPosee(q : Question, invite : String)
+  + messageSignale(message : String)
+}
+
+enum Question #D9EAD3 {
+  CARTE
+  BORNE
+  REVENDICATION
+  PIOCHE
+  AUTRE
+}
+
+class ConfigurationPartie {
+  + {static} chargement() : ConfigurationPartie
+  + {static} nouvelle(mode, nom1, nom2, comportement1, comportement2, tactique, extensions) : ConfigurationPartie
+  + creerJoueurs(e : EntreesJoueur) : Joueur [2]
+}
+
+enum Mode #D9EAD3 {
+  JOUEUR_CONTRE_BOT
+  JOUEUR_CONTRE_JOUEUR
+  BOT_CONTRE_BOT
+}
+
+enum Comportement #D9EAD3 {
+  DEFENSIF
+  AGRESSIF
+}
+
+class FenetrePlateau #D9EAD3 {
+  + {static} ouvrir(c : ControleurPartie, s : SaisieJoueur) : FenetrePlateau
+  + demanderConfiguration(sauvegarde : boolean) : ConfigurationPartie
+  + miseAJour(p : Partie, e : EvenementPartie)
+  + questionPosee(q : Question, invite : String)
+}
+
+class PanneauBorne #D9EAD3 {
+  ~ actualiser()
+  ~ surClic(action : IntConsumer)
+}
+
+class ZoneJoueur #D9EAD3 {
+  ~ poserQuestion(q : Question, invite : String, main : List<Carte>)
+  ~ borneCliquee(numero : int)
+  ~ reinitialiser()
+}
+
+class DialogueConfiguration #D9EAD3 {
+  ~ {static} demander(parent : Frame, sauvegarde : boolean) : ConfigurationPartie
+}
+
+class FormatCarte #D9EAD3 {
+  ~ {static} libelle(c : Carte) : String
+  ~ {static} fond(c : Carte) : Color
 }
 
 class GestionSauvegarde {
@@ -136,6 +199,11 @@ abstract class Joueur {
 interface EntreesJoueur #D9EAD3 {
   + afficher(message : String)
   + lireEntier() : int
+  + lireCarte() : int
+  + lireBorne() : int
+  + lireRevendication() : int
+  + lirePioche() : int
+  + signaler(message : String)
 }
 
 class JoueurPhysique {
@@ -203,6 +271,27 @@ enum Couleur {
 ' --- MVC : entrée, contrôleur, vues, persistance ---
 Main ..> ControleurPartie : crée
 Main ..> VueCLI : crée
+Main ..> SaisieJoueur : crée
+Main ..> FenetrePlateau : ouvre
+SaisieJoueur ..|> EntreesJoueur
+SaisieJoueur ..> ControleurPartie : branche les joueurs
+SaisieJoueur ..> Question : pose
+SaisieJoueur --> "0..1" EcouteQuestions : vue prévenue
+FenetrePlateau ..|> ObservateurPartie
+FenetrePlateau ..|> EcouteQuestions
+FenetrePlateau ..> ControleurPartie : s'abonne par
+FenetrePlateau *-- "9" PanneauBorne
+FenetrePlateau *-- "1" ZoneJoueur
+FenetrePlateau ..> DialogueConfiguration : ouvre
+FenetrePlateau ..> ConfigurationPartie
+DialogueConfiguration ..> ConfigurationPartie : crée
+ConfigurationPartie ..> Joueur : crée
+ConfigurationPartie +-- Mode
+ConfigurationPartie +-- Comportement
+ZoneJoueur --> "1" SaisieJoueur : répond par
+PanneauBorne ..> Borne : dessine une copie
+PanneauBorne ..> FormatCarte
+ZoneJoueur ..> FormatCarte
 VueCLI ..|> ObservateurPartie
 VueCLI ..|> EntreesJoueur
 JoueurPhysique ..> EntreesJoueur : échange par
